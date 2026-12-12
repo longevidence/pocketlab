@@ -1,0 +1,11 @@
+*.app/
+.DS_Store
+__pycache__/
+node_modules/
+*.pyc
+*.log
+*.jsonl
+.env*
+*.html
+!index.html
+*.zip
