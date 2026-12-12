@@ -466,7 +466,7 @@ $('connect').onclick = () => {
     $('detail').querySelector('pre').remove();
   } else if (window.pocketDesktop) {
     $('detail').querySelector('p').textContent =
-      'The app watches your local CLI log. Run commands from the pocket-lab folder.';
+      'The app watches your local CLI log. Run commands from the pocketlab folder.';
     $('detail').querySelector('pre').remove();
   }
   $('copy').onclick = async () => {

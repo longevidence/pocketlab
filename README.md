@@ -7,8 +7,8 @@ Pocket Lab turns short updates from research agents into a tiny animated office.
 ## Try the demo
 
 ```sh
-gh repo clone longevidence/pocket-lab
-cd pocket-lab
+gh repo clone longevidence/pocketlab
+cd pocketlab
 ```
 
 Open `index.html` in a browser. The demo runs offline with local fonts, sprites and sounds.
