@@ -46,6 +46,16 @@ function roomEvents(id, log) {
     )
       action = 'search';
     else if (/\b(writ\w+|wrote|draft\w*|report|submit|release\w*|catalogue)\b/i.test(text)) action = 'write';
+    // A model name in a literature search or a finding is not a run.
+    if (
+      !finding &&
+      /\b(?:run(?:ning)?|ran|using|used|inference|predict\w*|simulat\w*|folding|model(?:l?ing)?|analy[sz]\w*)\b/i.test(
+        text,
+      ) &&
+      !['search', 'write'].includes(action) &&
+      modelCue(text)
+    )
+      action = 'test';
     result.push({ agent, action, text, at, finding });
   }
   return result;

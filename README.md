@@ -2,7 +2,7 @@
 
 Pocket Lab turns short updates from research agents into a tiny animated office. Watch the team search for evidence, run tests and pin findings to a board. Each viewer draws its own robots. The research keeps running in its original terminal.
 
-![Three robots working on an example from the Longevidence Challenge](preview.png)
+![Stick robots working on an example from the Longevidence Challenge](previews/stick-robots.png)
 
 ## Try the demo
 
@@ -13,6 +13,30 @@ cd pocketlab
 
 Open `index.html` in a browser. The demo runs offline with local fonts, sprites and sounds.
 
+## Themes and model runs
+
+Open **Menu** to switch between **Stick robots** (the default) and **Pixel art**. **Menu → Model previews** animates three example stations. The app remembers your theme on this device.
+
+Click **×** on a room or its tile to close it. Go to **Menu → Reopen rooms** to bring it back. Closing a room only hides it for this viewer. The agent keeps working and its latest updates are available when you reopen it. Demo and the live Pocket Lab room have separate controls.
+
+[Menu](previews/menu.png) · [Mosaic](previews/rooms.png) · [Reopening a room](previews/reopen.png) · [Pixel art](preview.png)
+
+Report a model run with `test --model`. For example, an agent can send one of these updates when it starts the corresponding work.
+
+```sh
+python3 lab.py miso test "Comparing cell simulations." --model CellGemma
+python3 lab.py pip test "Reviewing predicted structures." --model AlphaFold
+python3 lab.py moss test "Checking sequence scores." --model "Evo 2"
+```
+
+| Model examples | Animation |
+| --- | --- |
+| CellGemma | A pipette drops liquid into a dish and a magnified cell divides. |
+| AlphaFold, ESMFold, OpenFold, Boltz | A hand crank winds a chain into a folded shape. |
+| Evo 2, DNABERT, Nucleotide Transformer | A scanner moves along a twisting DNA strand. |
+
+These are illustrations. Pocket Lab never starts a model or interprets its output. Other model names appear with the general testing animation. When the model field is absent, the viewer can infer a station from a test summary or a dated room update. Explicit model names take priority. Names travel with the public summary to connected viewers and offline replays.
+
 ## Floating Mac app
 
 Build the app on your Mac with a recent Swift compiler and macOS SDK. It uses AppKit and the system WebKit view.
@@ -22,7 +46,7 @@ Build the app on your Mac with a recent Swift compiler and macOS SDK. It uses Ap
 open 'Pocket Lab.app'
 ```
 
-Drag the title bar to move the window. The pin or **⌘P** toggles always-on-top. Resizing the mosaic vertically reveals longer summaries. Click a room to see its most recent update, **Board** for the goal and findings, or the list beside the speaker for the full activity log. Pause and rewind affect only the display. Play jumps back to live updates.
+Drag the title bar to move the window. Use **Menu → Keep on top** or **⌘P** to pin the window. Resizing the mosaic vertically reveals longer summaries. Click a room to see its most recent update, **Menu → Research board** for the goal and findings, or **Menu → Activity log** for the full history. The Mac menu bar also offers **View → Theme** (⌘T), **All Rooms** (⌘1) and **Reopen Rooms** (⌘R). Pause and rewind affect only the display. Play jumps back to live updates.
 
 ## Watch from another computer
 
@@ -32,7 +56,7 @@ On the computer doing research, run the following command with Python 3.10+ and 
 python3 lab.py serve --tailscale
 ```
 
-On another device signed into the same Tailscale account, open the printed URL in a browser. On a Mac with Pocket Lab installed, press **⌘K** or choose **Window → Connect to Computer**. Paste the URL or enter the host's Tailscale name or IPv4 address. The app remembers the host, reconnects automatically and offers **Use This Mac** to switch back. To use a custom port, start the server with `--port 9000` and enter `research-mac:9000` in the viewer.
+On another device signed into the same Tailscale account, open the printed URL in a browser. On a Mac with Pocket Lab installed, press **⌘K** or choose **Menu → Computer**. Paste the URL or enter the host's Tailscale name or IPv4 address. The app remembers the host, reconnects automatically and offers **Use This Mac** to switch back. To use a custom port, start the server with `--port 9000` and enter `research-mac:9000` in the viewer.
 
 The read-only server binds the host's Tailscale IPv4 address on port 8766. It accepts the local device and untagged peers with the same Tailscale user ID. Tailnet rules must allow that connection. The server refreshes its device list on demand every 30 seconds. Stop a foreground server with Ctrl+C.
 
@@ -46,13 +70,13 @@ Each status file holds a phase and an ISO timestamp, for example `{"phase":"runn
 
 ## Robots and workstations
 
-Miso wears round glasses. Pip has twin cable ponytails and a hover drive. Moss rolls on tracks under a green crest. Dot has a single lens and a propeller, and Bolt has blue headphones and a lightning fringe. Each of the five research rooms has its own robot. The shared CLI room uses Miso, Pip and Moss.
+Miso wears round glasses, Pip has twin antennae, Moss has a spiky crest, Dot has a single lens and a propeller, and Bolt wears headphones. In Pixel art, Pip hovers and Moss rolls on tracks. Each of the five research rooms has its own robot. The shared CLI room uses Miso, Pip and Moss.
 
 Robots search on laptops on the left, think on the rug, post charts at the board, test on the right and write at the front. Each gets a separate spot and equipment when several are doing the same thing. They can pass through each other on the way.
 
 ## Hook up another agent
 
-The Pocket Lab room plays an example until the first CLI update. Miso leads the team. Pip and Moss are slots for subagents. The CLI records their work as it happens. Use Python 3.10+ on macOS, Linux or WSL with the standard library.
+The first CLI update opens Pocket Lab in place of Demo. You can reopen Demo alongside it from the menu. Miso leads the team. Pip and Moss are slots for subagents. The CLI records their work as it happens. Use Python 3.10+ on macOS, Linux or WSL with the standard library.
 
 ```sh
 python3 lab.py goal "Can we reproduce the report?"
@@ -102,4 +126,4 @@ node check.cjs
 
 The browser checks use temporary records. They exercise the CLI, playback, export, room switching, separate viewers and reconnects. Node and Playwright are development tools only.
 
-Jersey 10 and Nunito ship with their SIL Open Font Licenses in this folder.
+Jersey 10, Nunito and Patrick Hand ship with their SIL Open Font Licenses in this folder.

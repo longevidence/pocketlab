@@ -36,6 +36,13 @@ async function check() {
     const waitFor = (msg) => page.locator('#message').filter({ hasText: msg }).waitFor();
     await page.goto(url + '&compact');
     await waitFor('Waiting');
+    assert.equal(await page.locator('.sketch #scene').count(), 1, 'Stick robots should be the default');
+    await click('#menuButton');
+    await click('[data-theme=pixel]');
+    await click('#close');
+    await page.reload();
+    await waitFor('Waiting');
+    assert.equal(await page.locator('#scene').getAttribute('width'), '320', 'Keep an explicit Pixel art choice');
     cli('goal', 'Compare samples');
     cli('miso', 'assign', 'Check the tables', '--to', 'pip');
     cli('pip', 'search', 'Reading tables.', '--why', 'Look for missing values.');
@@ -49,12 +56,43 @@ async function check() {
     await click('#play');
     await waitFor(finding);
     assert.equal(await text('#count'), '1');
+    await click('#menuButton');
     await click('#boardButton');
     assert.match(await text('#detail'), /Compare samples/);
     await click('#close');
-    await click('#history');
+    await click('#menuButton');
+    await click('#logButton');
     assert.match(await text('#detail'), /Miso · To Pip/);
     await click('#close');
+    cli('miso', 'test', 'Cell preview.', '--model', 'CellGemma');
+    cli('pip', 'test', 'Folding preview.', '--model', 'AlphaFold');
+    cli('moss', 'test', 'Sequence preview.', '--model', 'Evo 2');
+    await waitFor('Sequence preview.');
+    const modelNames = ['CellGemma', 'AlphaFold', 'Evo 2'];
+    assert.deepEqual(await page.locator('.pet small').allTextContents(), modelNames);
+    const feed = await (await fetch(new URL('/feed', url))).json();
+    assert.deepEqual(
+      feed.events.slice(-3).map((e) => e.model),
+      modelNames,
+    );
+    await click('#play');
+    const before = await text('#step');
+    await click('#menuButton');
+    await click('[data-theme=sketch]');
+    await click('#previewButton');
+    assert.equal(await page.locator('.modelPreview canvas').count(), 3);
+    await click('#back');
+    await click('#connect');
+    assert.match(await text('#prompt'), /--model/);
+    await click('#back');
+    await click('#logButton');
+    assert.match(await text('#detail'), /Sequence preview/);
+    await click('#close');
+    assert.equal(await text('#step'), before);
+    assert.equal(await text('#mode'), 'Paused');
+    await page.reload();
+    await waitFor('Sequence preview.');
+    assert.equal(await page.locator('.sketch #scene').getAttribute('width'), '960');
     cli('miso', 'done', 'Finished checking.');
     const saved = path.join(temp, 'recording.html');
     fs.writeFileSync(saved, cli('export'));
@@ -68,9 +106,22 @@ async function check() {
     await waitFor('Finished checking.');
     assert.equal(await text('#findings'), finding);
     assert.equal(await page.evaluate(() => window.injected), undefined);
+    await click('#prev');
+    await waitFor('Sequence preview.');
+    await click('#menuButton');
+    await click('[data-theme=sketch]');
+    await click('#close');
+    assert.deepEqual(await page.locator('.pet small').allTextContents(), modelNames);
+    assert.equal(await text('#doing'), 'Evo 2 · DNA analysis');
+    await click('#next');
     await click('#play');
     await waitFor('Compare samples');
-    console.log('Offline export, content escaping and replay passed');
+    await click('#closeRoom');
+    await click('#menuButton');
+    await click('#reopenRooms');
+    await click('[aria-label="Reopen Recording"]');
+    await waitFor('Compare samples');
+    console.log('Offline export, content escaping, closing and replay passed');
     await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href + '?compact');
     // Check the actual ink of every robot over multiple animation cycles,
     // including the widest props, then exhaust the small seating problem.
@@ -80,26 +131,27 @@ async function check() {
       canvas.height = 96;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       const states = Object.keys(actions);
-      for (const [kind, [name]] of robots.entries()) {
-        for (const state of states) {
-          ctx.clearRect(0, 0, 96, 96);
-          const poses = new Set();
-          for (let step = 0; step < 40; step++) {
+      for (const drawActor of [drawRobot, drawSketchRobot])
+        for (const [kind, [name]] of robots.entries()) {
+          for (const state of states) {
             ctx.clearRect(0, 0, 96, 96);
-            drawRobot(ctx, kind, 48, 68, step / 10, state);
-            const pixels = ctx.getImageData(0, 0, 96, 96).data;
-            let hash = 0;
-            for (let i = 3; i < pixels.length; i += 4) {
-              if (!pixels[i]) continue;
-              const x = ((i >> 2) % 96) - 48;
-              if (Math.abs(x) > 27) throw Error(name + ' reaches outside the station during ' + state);
-              hash = Math.imul(hash ^ i ^ pixels[i - 1], 31);
+            const poses = new Set();
+            for (let step = 0; step < 40; step++) {
+              ctx.clearRect(0, 0, 96, 96);
+              drawActor(ctx, kind, 48, 68, step / 10, state);
+              const pixels = ctx.getImageData(0, 0, 96, 96).data;
+              let hash = 0;
+              for (let i = 3; i < pixels.length; i += 4) {
+                if (!pixels[i]) continue;
+                const x = ((i >> 2) % 96) - 48;
+                if (Math.abs(x) > 27) throw Error(name + ' reaches outside the station during ' + state);
+                hash = Math.imul(hash ^ i ^ pixels[i - 1], 31);
+              }
+              poses.add(hash);
             }
-            poses.add(hash);
+            if (poses.size < 2) throw Error(name + ' is frozen during ' + state);
           }
-          if (poses.size < 2) throw Error(name + ' is frozen during ' + state);
         }
-      }
       let n = 0;
       for (const a of states)
         for (const b of states)
@@ -128,6 +180,19 @@ async function check() {
     });
     assert.equal(robotChecks.models, 5);
     console.log(robotChecks.n + ' combinations clear, all five robots animated');
+    const cues = await page.evaluate(() => {
+      const cue = (text) => activity(roomEvents('itp', '2026-01-02T03:04:05Z ' + text).at(-1)).action;
+      return [
+        cue('Running CellGemma now.'),
+        cue('Running folding predictions.'),
+        cue('Using ESMFold.'),
+        cue('Running Evo 2.'),
+        cue('Reading about AlphaFold.'),
+        cue('I found a CellGemma paper.'),
+        activity({ action: 'test', model: 'Other', text: 'Comparing with CellGemma.' }).action,
+      ];
+    });
+    assert.deepEqual(cues, ['cell', 'fold', 'fold', 'sequence', 'search', 'finding', 'test']);
     const jobs = ['itp', 'regen', 'time', 'synergy', 'pqasd'];
     const snapshot = Object.fromEntries(
       jobs.map((id, i) => [
@@ -144,8 +209,50 @@ async function check() {
     await page.evaluate((data) => window.loadRooms(data), snapshot);
     assert.equal(await page.locator('.tile').count(), 6);
     assert.equal(await page.locator('.tile.active').count(), 4);
+    for (const theme of ['pixel', 'sketch']) {
+      await click('#menuButton');
+      await click('[data-theme=' + theme + ']');
+      await click('#close');
+      assert.equal(
+        await page.locator('.tile canvas').first().getAttribute('width'),
+        theme === 'pixel' ? '176' : '352',
+      );
+    }
+    console.log('Themes, model labels, supervisor cues, CLI metadata and mosaic rendering passed');
     await page.evaluate(() => document.fonts.ready);
     assert(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight));
+    await click('[aria-label="Close Demo"]');
+    assert.equal(await page.locator('.tile').count(), 5);
+    await page.reload();
+    await page.evaluate((data) => window.loadRooms(data), snapshot);
+    assert.equal(await page.locator('.tile').count(), 5);
+    await page.locator('.tile').first().click();
+    await click('#closeRoom');
+    const changed = {
+      ...snapshot.itp,
+      phase: 'running',
+      log: '2026-01-02T03:04:05Z Reading updates while closed.',
+    };
+    await page.evaluate((itp) => window.loadRooms({ itp }), changed);
+    assert.equal(await page.locator('.tile').count(), 4);
+    await click('#menuButton');
+    await click('#reopenRooms');
+    await click('[aria-label="Reopen NIA ITP"]');
+    await page.locator('.tile').first().click();
+    await waitFor('Reading updates while closed.');
+    await click('#allRooms');
+    for (let i = 0; i < 5; i++) await page.locator('.roomCard .closeRoom').first().click();
+    assert(await page.locator('#noRooms').isVisible());
+    await click('#restoreRooms');
+    await click('[aria-label="Reopen Demo"]');
+    assert.equal(await text('.tile b'), 'Demo');
+    for (const id of jobs) {
+      await click('#menuButton');
+      await click('#reopenRooms');
+      await page.locator('.restoreRoom').first().click();
+    }
+    await page.evaluate((data) => window.loadRooms(data), snapshot);
+    console.log('Close, persistence, updates while hidden, empty state and recovery passed');
     const identities = new Set();
     for (const [i, id] of jobs.entries()) {
       await page.locator('.tile').nth(i).click();
@@ -164,6 +271,15 @@ async function check() {
     assert.equal(await text('#mode'), 'Demo complete');
     await click('#play');
     assert.equal(await text('#count'), '0');
+    await click('#closeRoom');
+    await page.evaluate(() =>
+      window.loadSession(JSON.stringify({ agent: 'miso', action: 'goal', text: 'CLI run' })),
+    );
+    assert.equal(await text('.teamTile b'), 'Pocket Lab');
+    await click('#menuButton');
+    await click('#reopenRooms');
+    await click('[aria-label="Reopen Demo"]');
+    assert.deepEqual(await page.locator('.teamTile b').allTextContents(), ['Pocket Lab', 'Demo']);
     // The exported feed must never include raw supervisor records. Open it
     // through two browser sessions, then pause one and interrupt the other.
     const host = new URL(url).origin;

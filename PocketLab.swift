@@ -5,12 +5,11 @@ import WebKit
 // same JSONL events as the optional HTTP viewer, without starting a server.
 @main
 @MainActor
-final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate {
+final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 424, height: 478),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
                           backing: .buffered, defer: false)
     let view = WKWebView()
-    let pin = NSButton()
     var lastChange: Date?
     var timer: Timer?
     let log = URL(fileURLWithPath: NSString(string: ProcessInfo.processInfo.environment["POCKET_LAB_LOG"]
@@ -35,6 +34,11 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         edit.submenu?.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
         edit.submenu?.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         edit.submenu?.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        let display = menu.addItem(withTitle: "View", action: nil, keyEquivalent: "")
+        display.submenu = NSMenu()
+        display.submenu?.addItem(withTitle: "Theme…", action: #selector(openTheme), keyEquivalent: "t").target = self
+        display.submenu?.addItem(withTitle: "All Rooms", action: #selector(openMosaic), keyEquivalent: "1").target = self
+        display.submenu?.addItem(withTitle: "Reopen Rooms…", action: #selector(reopenRooms), keyEquivalent: "r").target = self
         let tools = menu.addItem(withTitle: "Window", action: nil, keyEquivalent: "")
         tools.submenu = NSMenu()
         tools.submenu?.addItem(withTitle: "Connect to Computer…", action: #selector(connect), keyEquivalent: "k").target = self
@@ -48,23 +52,7 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         window.contentMinSize = NSSize(width: 320, height: 230)
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.isReleasedWhenClosed = false
-        let accessory = NSTitlebarAccessoryViewController()
-        pin.frame = NSRect(x: 0, y: 0, width: 36, height: 24)
-        pin.isBordered = false
-        pin.target = self
-        pin.action = #selector(togglePin)
-        accessory.view = pin
-        accessory.layoutAttribute = .right
-        window.addTitlebarAccessoryViewController(accessory)
-        let computer = NSTitlebarAccessoryViewController()
-        let button = NSButton(image: NSImage(systemSymbolName: "desktopcomputer",
-            accessibilityDescription: "Connect to computer")!, target: self, action: #selector(connect))
-        button.frame = pin.frame
-        button.toolTip = "Connect to computer (⌘K)"
-        button.isBordered = false
-        computer.view = button
-        computer.layoutAttribute = .right
-        window.addTitlebarAccessoryViewController(computer)
+        view.configuration.userContentController.add(self, name: "lab")
         setPin(UserDefaults.standard.object(forKey: "Pinned") as? Bool ?? true)
         window.contentView = view
         if let frame = NSScreen.main?.visibleFrame {
@@ -101,33 +89,43 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         return url.url
     }
 
+    @objc func openTheme() {
+        view.evaluateJavaScript("showMenu()")
+    }
+
+    @objc func openMosaic() {
+        view.evaluateJavaScript("document.querySelector('dialog').close(); showRooms()")
+    }
+
+    @objc func reopenRooms() {
+        view.evaluateJavaScript("showClosedRooms()")
+    }
+
     @objc func connect() {
-        let alert = NSAlert()
-        alert.messageText = "Connect to computer"
-        alert.informativeText = "Enter the research computer’s Tailscale name or IP. The default port is 8766."
-        let address = NSTextField(string: remote)
-        address.frame = NSRect(x: 0, y: 0, width: 300, height: 26)
-        address.placeholderString = "research-mac or 100.x.y.z:8766"
-        alert.accessoryView = address
-        alert.window.initialFirstResponder = address
-        alert.addButton(withTitle: "Connect")
-        alert.addButton(withTitle: "Use This Mac")
-        alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
-        while true {
-            switch alert.runModal() {
-            case .alertFirstButtonReturn:
-                guard let url = Self.endpoint(address.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)),
-                      let host = url.host, let port = url.port else {
-                    alert.informativeText = "Enter a host name or IP with an optional port, such as lab-mac:8766."
-                    continue
+        view.evaluateJavaScript("showComputer()")
+    }
+
+    // Only the bundled top-level viewer may change the window or source.
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame,
+              message.frameInfo.request.url?.standardizedFileURL == rootURL.appendingPathComponent("index.html").standardizedFileURL,
+              let data = message.body as? [String: String] else { return }
+        switch data["action"] {
+        case "pin": togglePin()
+        case "computer":
+            guard let input = data["host"] else { return }
+            if input.isEmpty {
+                remote = ""
+            } else {
+                guard let url = Self.endpoint(input), let host = url.host, let port = url.port else {
+                    view.evaluateJavaScript("document.getElementById('hostError').textContent = 'Enter a host name or IP with an optional port.'")
+                    return
                 }
                 remote = port == 8766 ? host : "\(host):\(port)"
-            case .alertSecondButtonReturn: remote = ""
-            default: return
             }
             UserDefaults.standard.set(remote, forKey: "Computer")
             loadSource()
-            return
+        default: break
         }
     }
 
@@ -140,7 +138,7 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         // The name is validated by endpoint() and serialized for the JS context.
         let name = String(decoding: try! JSONEncoder().encode(remote), as: UTF8.self)
         controller.addUserScript(WKUserScript(
-            source: "window.pocketDesktop = true; window.pocketRemote = " + name,
+            source: "window.pocketDesktop = true; window.pocketPinned = \(window.level == .floating); window.pocketRemote = " + name,
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         view.loadFileURL(rootURL.appendingPathComponent("index.html"), allowingReadAccessTo: rootURL)
     }
@@ -178,8 +176,7 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
 
     func setPin(_ enabled: Bool) {
         window.level = enabled ? .floating : .normal
-        pin.image = NSImage(systemSymbolName: enabled ? "pin.fill" : "pin", accessibilityDescription: "Keep on top")
-        pin.toolTip = enabled ? "Unpin window (⌘P)" : "Keep on top (⌘P)"
+        if view.url != nil { view.evaluateJavaScript("updatePin(\(enabled))") }
     }
 
     @objc func togglePin() {

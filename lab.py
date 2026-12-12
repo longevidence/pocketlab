@@ -27,8 +27,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 LOG = Path(os.environ.get("POCKET_LAB_LOG", "~/.longevidence/pocket-lab.jsonl")).expanduser().resolve()
-ASSETS = {"index.html", "lab.css", "lab.js", "sprites.js", "room.js", "rooms.js",
-          "jersey.woff2", "nunito.woff2", "flask.svg"}
+ASSETS = {"index.html", "lab.css", "lab.js", "models.js", "sprites.js", "sketch.js", "room.js", "rooms.js",
+          "jersey.woff2", "nunito.woff2", "patrick.woff2", "flask.svg"}
 AGENTS = ("miso", "pip", "moss")
 ACTIONS = ("assign", "search", "think", "test", "write", "finding", "done")
 
@@ -111,7 +111,7 @@ def cli_events():
             continue
         if row.get("to") and row["to"] not in AGENTS:
             continue
-        events.append({k: row[k] for k in ("at", "agent", "action", "text", "to", "why")
+        events.append({k: row[k] for k in ("at", "agent", "action", "text", "to", "why", "model")
                        if isinstance(row.get(k), str)})
     return events
 
@@ -231,7 +231,7 @@ def export_replay(demo):
         return f"data:{mime};base64,{data}"
 
     css = read("lab.css")
-    for family in ("jersey", "nunito"):
+    for family in ("jersey", "nunito", "patrick"):
         css = css.replace(f"{family}.woff2", embed(f"{family}.woff2", "font/woff2"))
         css += "\n/* " + read(f"{family}-OFL.txt") + " */"
     html = read("index.html").replace("flask.svg", embed("flask.svg", "image/svg+xml"))
@@ -243,7 +243,7 @@ def export_replay(demo):
             raise SystemExit("No events yet. Start with goal or use export --demo.")
         data = json.dumps(events).replace("<", "\\u003c")
         scripts.append(f'<script id="recording" type="application/json">{data}</script>')
-    for name in ("sprites.js", "room.js", "rooms.js", "lab.js"):
+    for name in ("models.js", "sprites.js", "sketch.js", "room.js", "rooms.js", "lab.js"):
         html = html.replace(f'<script defer src="{name}"></script>', "")
         scripts.append("<script>" + read(name) + "</script>")
     print(html.replace("</body>", "\n".join(scripts) + "\n</body>"))
@@ -264,6 +264,7 @@ def main():
         command = commands.add_parser(name, help="start a fresh run" if name == "goal" else "report an action")
         if name != "goal":
             command.add_argument("action", choices=ACTIONS)
+            command.add_argument("--model", help="model used for a test, e.g. CellGemma")
             command.add_argument("--to", choices=AGENTS, help="recipient for assign")
         command.add_argument("text")
         command.add_argument("--why", help="short public explanation")
@@ -294,6 +295,10 @@ def main():
     event = {"agent": "miso", "action": "goal", "text": args.text.strip()}
     if args.command != "goal":
         event.update(agent=args.command, action=args.action)
+        if args.model is not None:
+            if args.action != "test" or not args.model.strip():
+                parser.error("Use --model with test and a model name.")
+            event["model"] = args.model.strip()
         if args.action == "assign":
             if not args.to or args.to == args.command:
                 parser.error("Use --to with another agent's name for assign.")

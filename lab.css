@@ -183,9 +183,6 @@ h2 svg {
 .join i {
   margin-left: 10px;
 }
-#connect i {
-  margin-right: 10px;
-}
 main {
   display: grid;
   grid-template-columns: minmax(0, 2.1fr) minmax(336px, 1fr);
@@ -668,14 +665,6 @@ pre {
     font-size: 10px;
     padding: 3px 8px;
   }
-  #connect {
-    margin-left: auto;
-    font-size: 0;
-    width: 37px;
-  }
-  #connect i {
-    margin: 0;
-  }
   .raised {
     height: 35px;
     font-size: 14px;
@@ -814,7 +803,6 @@ pre {
 .compact footer,
 .compact aside,
 .compact #expand,
-.compact #connect,
 .compact header h1,
 .compact header a {
   display: none;
@@ -864,10 +852,10 @@ pre {
   line-height: 1.35;
 }
 .compact #history {
-  top: 14px;
+  display: none;
 }
 .compact .speaker {
-  margin-right: 40px;
+  margin-right: 0;
 }
 .compact #room {
   max-width: calc((100dvh - 212px) * 1.6667);
@@ -911,7 +899,7 @@ pre {
 }
 .overview main,
 .overview #allRooms,
-.overview #boardButton {
+.overview #closeRoom {
   display: none;
 }
 .overview #roomTitle {
@@ -1009,12 +997,6 @@ pre {
   max-height: 5.4em;
   overflow: auto;
 }
-.compact #history {
-  font-size: 0;
-  gap: 0;
-  right: 9px;
-  padding: 8px;
-}
 .compact .tile small {
   text-transform: capitalize;
 }
@@ -1090,5 +1072,451 @@ pre {
   .compact:not(.overview) .left {
     max-width: 950px;
     margin: auto;
+  }
+}
+
+@font-face {
+  font-family: Patrick;
+  src: url(patrick.woff2);
+}
+@media (max-width: 440px) {
+  #switcher {
+    gap: 3px;
+  }
+}
+.themeOptions,
+.modelPreview {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.themeOptions button {
+  justify-content: center;
+  border: 2px solid var(--ink);
+  padding: 6px;
+  border-radius: 9px;
+  font: 26px/1.1 Jersey;
+}
+.themeOptions [data-theme='sketch'] {
+  font: clamp(18px, 5vw, 23px) / 1.1 Patrick;
+}
+.themeOptions [aria-pressed='true'] {
+  background: var(--mint);
+  box-shadow: 0 2px var(--ink);
+}
+.themeOptions [aria-pressed='true']::before {
+  content: '✓';
+  font: bold 16px Nunito;
+  margin-right: 6px;
+}
+.modelPreview {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 8px 0 4px;
+  gap: 6px;
+  text-align: center;
+}
+.modelPreview canvas {
+  width: 100%;
+  border-radius: 10px;
+  background: #faebcd;
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.modelPreview span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+#doing,
+.member small,
+.event strong {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (max-width: 420px) {
+  .modelPreview {
+    font-size: 14px;
+  }
+  .modelPreview span {
+    font-size: 11px;
+  }
+}
+.sketch {
+  --ink: #202321;
+  --muted: #58645d;
+  --cream: #fffefa;
+  --line: #d5ded8;
+  --mint: #b6efd6;
+  background: #f9f9f5;
+}
+.sketch canvas {
+  image-rendering: auto;
+}
+.sketch :is(h1, h2, .pet, #speed, #roomTitle, .tile b, .modelPreview strong) {
+  font-family: Patrick, sans-serif;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.sketch :is(h1, h2) {
+  line-height: 1.04;
+}
+.sketch .modelPreview strong {
+  font-size: 1.22em;
+}
+.sketch .modelPreview canvas {
+  background: white;
+}
+.sketch :is(#switcher, .dialogHead, .controls) {
+  background: #f3f6f1;
+}
+.sketch #switcher button:hover,
+.sketch .tile:hover {
+  background: #e8f4ec;
+}
+.sketch .tile:hover {
+  border-color: var(--ink);
+  box-shadow: 0 2px var(--ink);
+}
+.sketch:not(.compact) .panel,
+.sketch :is(.raised, dialog, .tile) {
+  border-width: 2px;
+  border-radius: 12px 8px 15px 7px / 8px 13px 10px 14px;
+  box-shadow: 1px 2px var(--ink);
+}
+.sketch .pet {
+  border-width: 1.5px;
+  border-radius: 6px 3px 7px 4px;
+  box-shadow: 0 1px var(--ink);
+  padding: 0.08em 0.35em 0.16em;
+  background: var(--soft);
+}
+.sketch h1 img {
+  display: none;
+}
+
+h1 .inkLogo {
+  display: none;
+}
+.sketch h1 .inkLogo {
+  display: block;
+  width: 0.83em;
+  height: 0.93em;
+}
+.pet {
+  flex-direction: column;
+  max-width: 16.8cqw;
+}
+.pet small {
+  max-width: 13.8cqw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 800 clamp(9px, 2.45cqw, 18px) / 1.2 Nunito;
+  letter-spacing: -0.03em;
+}
+@media (min-width: 611px) and (max-width: 930px) {
+  .wide {
+    display: none;
+  }
+  header .raised {
+    padding-inline: 10px;
+  }
+}
+@media (min-width: 611px) and (max-width: 720px) {
+  h1 {
+    font-size: 37px;
+    gap: 5px;
+  }
+}
+@media (max-width: 399px) {
+  header {
+    gap: 5px;
+  }
+  h1 {
+    font-size: 29px;
+  }
+  header .raised {
+    padding-inline: 6px;
+  }
+  header .join i {
+    display: none;
+  }
+}
+@media (max-width: 349px) {
+  h1 img,
+  .sketch h1 .inkLogo {
+    display: none;
+  }
+}
+
+.roomCard {
+  position: relative;
+  min-width: 0;
+}
+.roomCard .tile {
+  width: 100%;
+  height: 100%;
+}
+.closeRoom {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  width: 25px;
+  height: 25px;
+  background: var(--cream);
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  font: 20px/1 Nunito;
+  font-weight: 800;
+  z-index: 1;
+}
+.closeRoom:hover {
+  background: #ffe0dc;
+}
+#closeRoom {
+  right: 10px;
+  top: 9px;
+  width: 28px;
+  height: 28px;
+}
+#noRooms {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: calc(100dvh - 60px);
+  flex-direction: column;
+}
+.restoreRoom {
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.restoreRoom::after {
+  content: 'Reopen';
+  color: var(--muted);
+  font-size: 13px;
+}
+.restoreRoom:hover {
+  background: var(--mint);
+}
+.overview:not(.compact) :is(#mode, footer) {
+  display: none;
+}
+.sketch #mosaic {
+  background: #f3f6f1;
+}
+.sketch .tile b {
+  font-size: 19px;
+}
+.sketch .tile,
+.sketch .roomCard {
+  min-width: 0;
+}
+@media (max-width: 350px) {
+  #switcher {
+    padding-inline: 4px;
+  }
+  #switcher button {
+    font-size: 12px;
+  }
+  #roomTitle {
+    font-size: 19px;
+  }
+}
+/* One in-window menu with an inline theme choice and shared navigation. */
+#menuButton {
+  gap: 7px;
+}
+#switcher #menuButton {
+  height: 29px;
+  padding-inline: 8px;
+  border: 1.5px solid var(--ink);
+  box-shadow: 0 1px var(--ink);
+  border-radius: 7px;
+  transform: none;
+}
+#switcher #closeRoom {
+  position: static;
+  border-radius: 50%;
+  font-size: 20px;
+}
+.roomCard .closeRoom {
+  top: auto;
+  bottom: 10px;
+  right: 7px;
+  width: 23px;
+  height: 23px;
+  font-size: 18px;
+}
+.tile small {
+  padding-right: 34px;
+}
+@media (min-height: 625px) {
+  .roomCard .closeRoom {
+    bottom: 51px;
+  }
+}
+@media (min-height: 625px) and (min-width: 700px) {
+  .roomCard .closeRoom {
+    bottom: 58px;
+  }
+}
+@media (max-width: 610px) {
+  header #menuButton {
+    margin-left: auto;
+    padding-inline: 8px;
+  }
+  header #menuButton i {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  header #menuButton {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}
+.compact dialog {
+  width: min(94vw, 365px);
+  margin: 6px 6px auto auto;
+  max-height: calc(100dvh - 16px);
+}
+dialog::backdrop {
+  background: #26243355;
+}
+.dialogHead {
+  gap: 10px;
+}
+#modalTitle {
+  flex: 1;
+  font-size: 26px;
+  outline: none;
+}
+#back {
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-weight: 900;
+}
+#detail > h3 {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.themeOptions {
+  margin-bottom: 12px;
+}
+.themeOptions button {
+  min-width: 0;
+  white-space: nowrap;
+}
+.menuGroup {
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
+.menuGroup button {
+  justify-content: flex-start;
+  width: 100%;
+  gap: 10px;
+  padding: 6px;
+  font-weight: 800;
+  font-size: 15px;
+  border-radius: 6px;
+}
+.menuGroup button:hover:enabled,
+.restoreRoom:focus-visible {
+  background: var(--mint);
+}
+.menuGroup button::after {
+  content: '›';
+  margin-left: auto;
+  color: var(--muted);
+  font: 20px/1 Nunito;
+}
+.menuGroup small {
+  margin-left: auto;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 42%;
+}
+.menuGroup button:has(small)::after {
+  margin: 0;
+}
+#pin::after {
+  display: none;
+}
+#pin small {
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--line);
+}
+#pin[aria-pressed='true'] small {
+  background: var(--mint);
+  color: var(--ink);
+}
+#computerForm {
+  display: grid;
+  gap: 12px;
+}
+#computerForm input {
+  min-width: 0;
+  font: inherit;
+  padding: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+#hostError:empty {
+  display: none;
+}
+#hostError {
+  color: #b33d4b;
+}
+
+#mosaic.fewRooms {
+  align-content: start;
+}
+.fewRooms .tile canvas {
+  height: min(22vw, 33dvh);
+}
+.menuGroup i,
+.menuGroup svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 360px) {
+  .themeOptions [data-theme='sketch'] {
+    font-size: 17px;
+  }
+  .themeOptions [aria-pressed='true']::before {
+    font-size: 13px;
+    margin-right: 3px;
+  }
+}
+
+.overview:not(.compact) #menuButton {
+  margin-left: auto;
+}
+@media (max-width: 389px) {
+  .tile b {
+    font-size: 17px;
+  }
+  .sketch .tile b {
+    font-size: 15px;
+  }
+  .tile b {
+    gap: 4px;
+    padding-right: 28px;
+  }
+  .roomCard .closeRoom {
+    right: 4px;
+    width: 21px;
+    height: 21px;
   }
 }

@@ -392,7 +392,7 @@ function makeRoom(canvas, resident) {
       if ((t + x * 0.3) % 4 < 1) star(x, y, white);
     }
     for (const { kind, x, y, action, flip } of bots) {
-      const offset = action === 'search' ? 10 : action === 'test' ? -8 : 0;
+      const offset = action === 'search' ? 10 : modelStations[action] ? -9 : action === 'test' ? -8 : 0;
       oval(x + offset, y, 14, 3, '#72354450');
       drawRobot(c, kind, x, y, t, action, flip);
     }

@@ -50,8 +50,16 @@ function drawRobot(c, kind, x, y, t, action, flip = false) {
     r(x - 1, y - 1, 3, 3, col);
   }
   function arm(side, x, y) {
-    line(6 * side - 1, -12, x - 1, y - 1, ink, 3);
-    line(6 * side, -11, x, y, steel);
+    // Route a raised instrument arm around the visor.
+    if (side > 0 && modelStations[action] && y < -14) {
+      line(5, -12, 12, -12, ink, 3);
+      line(12, -12, x - 1, y - 1, ink, 3);
+      line(6, -11, 13, -11, steel);
+      line(13, -11, x, y, steel);
+    } else {
+      line(6 * side - 1, -12, x - 1, y - 1, ink, 3);
+      line(6 * side, -11, x, y, steel);
+    }
     caseAt(x - 3, y - 2, 6, 6, shell, shine);
     r(x - 1, y + 1, 3, 1, dark);
   }
@@ -132,7 +140,14 @@ function drawRobot(c, kind, x, y, t, action, flip = false) {
     cut(1 - half, top + 1, 2 * half - 1, -16 - top, shell, 2);
     r(3 - half, top + 1, 2 * half - 6, 2, shine);
     r(4 - half, top + 1, 4, 1, white);
-    const look = action === 'search' ? -2 : action === 'test' ? 2 : action === 'think' ? wave(2, 1) : 0;
+    const look =
+      action === 'search'
+        ? -2
+        : action === 'test' || modelStations[action]
+          ? 2
+          : action === 'think'
+            ? wave(2, 1)
+            : 0;
     c.translate(look, 0);
     const visor = kind === 2 ? 10 : 9;
     cut(-visor, -27, 2 * visor + 1, 12, ink, 2);
@@ -193,7 +208,7 @@ function drawRobot(c, kind, x, y, t, action, flip = false) {
       : kind === 1
         ? 1 + wave(4, 1)
         : 0;
-  c.translate(action === 'search' ? 10 : action === 'test' ? -8 : 0, -lift);
+  c.translate(action === 'search' ? 10 : modelStations[action] ? -9 : action === 'test' ? -8 : 0, -lift);
   chassis();
   c.save();
   c.translate(0, walking ? 0 : wave(3, 1));
@@ -201,8 +216,42 @@ function drawRobot(c, kind, x, y, t, action, flip = false) {
   c.restore();
 
   // Keep the laptop, desk and lab stand planted when the hover drive bobs.
-  if (['search', 'test', 'write'].includes(action)) c.translate(0, lift);
-  if (action === 'search') {
+  if (modelStations[action] || ['search', 'test', 'write'].includes(action)) c.translate(0, lift);
+  if (modelStations[action]) {
+    drawModelKit(
+      {
+        ink,
+        white,
+        glass: chrome,
+        mint: teal,
+        rose: pink,
+        blue: '#578ffe',
+        box: (x, y, w, h, col) => caseAt(x, y, w, h, col, white),
+        line(a, b, x, y, col, w) {
+          const d = Math.floor(w / 2);
+          line(
+            Math.round(a) - d,
+            Math.round(b) - d,
+            Math.round(x) - d,
+            Math.round(y) - d,
+            col,
+            Math.round(w),
+          );
+        },
+        dot(x, y, radius, col) {
+          const d = Math.round(radius);
+          for (let i = -d; i <= d; i++) {
+            const w = Math.round(Math.sqrt(d * d - i * i));
+            r(Math.round(x) - w, Math.round(y) + i, 2 * w + 1, 1, ink);
+            if (w) r(Math.round(x) - w + 1, Math.round(y) + i, 2 * w - 1, 1, col);
+          }
+        },
+      },
+      action,
+      time,
+      arm,
+    );
+  } else if (action === 'search') {
     // Two hands alternate over the keys. The cursor moves down a web page.
     caseAt(-36, -6, 30, 7, steel, chrome);
     caseAt(-36, -24, 21, 20, chrome, white, 2);
