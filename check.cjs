@@ -33,7 +33,7 @@ async function check() {
     });
     const text = (sel) => page.locator(sel).textContent();
     const click = (sel) => page.locator(sel).click();
-    const waitFor = (msg) => page.locator('#message').filter({ hasText: msg }).waitFor();
+    const waitFor = (msg) => page.locator('#message').filter({ hasText: msg }).waitFor({ state: 'attached' });
     await page.goto(url + '&compact');
     await waitFor('Waiting');
     assert.equal(await page.locator('.sketch #scene').count(), 1, 'Stick robots should be the default');
@@ -56,6 +56,13 @@ async function check() {
     await click('#play');
     await waitFor(finding);
     assert.equal(await text('#count'), '1');
+    assert.equal(await page.locator('.update:visible').count(), 3, 'List every update beside the scene');
+    assert.match(await text('.update.current'), /Posting a finding/);
+    await page.locator('.update').last().click();
+    assert.match(await text('.update.current'), /Miso → Pip/);
+    assert.equal(await page.locator('.update.later').count(), 2);
+    await click('#play');
+    await waitFor(finding);
     await click('#menuButton');
     await click('#boardButton');
     assert.match(await text('#detail'), /Compare samples/);
@@ -209,15 +216,16 @@ async function check() {
     await page.evaluate((data) => window.loadRooms(data), snapshot);
     assert.equal(await page.locator('.tile').count(), 6);
     assert.equal(await page.locator('.tile.active').count(), 4);
+    const tileWidths = [];
     for (const theme of ['pixel', 'sketch']) {
       await click('#menuButton');
       await click('[data-theme=' + theme + ']');
       await click('#close');
-      assert.equal(
-        await page.locator('.tile canvas').first().getAttribute('width'),
-        theme === 'pixel' ? '176' : '352',
-      );
+      tileWidths.push(Number(await page.locator('.tile canvas').first().getAttribute('width')));
     }
+    // Each theme's title font changes the tile shape slightly, and the crop follows it.
+    assert(Math.abs(tileWidths[1] / tileWidths[0] - 2) < 0.1, 'Stick robot tiles draw at twice the pixel scale');
+    assert(await page.locator('.tile span').first().isVisible(), 'Show update text on tiles');
     console.log('Themes, model labels, supervisor cues, CLI metadata and mosaic rendering passed');
     await page.evaluate(() => document.fonts.ready);
     assert(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight));
@@ -310,7 +318,7 @@ async function check() {
     await mirror.locator('#connection').filter({ hasText: 'Reconnecting' }).waitFor();
     fs.appendFileSync(progress, stamp + ' I am writing the results.\n');
     interrupt = false;
-    await mirror.locator('#message').filter({ hasText: 'writing the results' }).waitFor();
+    await mirror.locator('#message').filter({ hasText: 'writing the results' }).waitFor({ state: 'attached' });
     assert.equal(await mirror.locator('#connection').isHidden(), true);
     await page.waitForFunction(() => document.querySelector('#progress').max === '2');
     assert.equal(await text('#message'), 'I found three rows.');

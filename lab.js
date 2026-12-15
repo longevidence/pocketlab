@@ -297,6 +297,7 @@ function render(index, animate = true) {
   }
   if (!findings.length) list.innerHTML = '<li class="empty">The team will pin discoveries here.</li>';
   list.scrollTop = list.scrollHeight;
+  listUpdates();
   $('portrait').className = $('doing').className = current.agent;
   portrait($('portrait'), robotId(current.agent), current.action === 'done' ? 'done' : 'idle');
   $('who').textContent = solo()
@@ -346,6 +347,61 @@ function render(index, animate = true) {
   $('next').disabled = pos >= events.length - 1;
   togglePlay(playing && (live || pos < events.length - 1 || animate));
   draw(0);
+}
+// Every update in the room, newest first. The goal has its own note.
+// Rebuild only when the feed changes so seeking keeps the scroll position.
+let listed;
+function listUpdates() {
+  const box = $('updates');
+  if (listed?.events !== events || listed.length !== events.length) {
+    listed = { events, length: events.length };
+    box.replaceChildren();
+    for (let i = events.length - 1; i >= 0; i--) {
+      const e = events[i];
+      if (e.action === 'goal') continue;
+      const { model, action } = activity(e);
+      const button = document.createElement('button');
+      button.className = 'update ' + e.agent;
+      button.dataset.index = i;
+      const kind = document.createElement('i');
+      kind.title = actions[action];
+      kind.innerHTML = icon(action);
+      const words = document.createElement('span');
+      const meta = document.createElement('small');
+      meta.textContent = [
+        !solo() && names[e.agent] + (e.to ? ' → ' + names[e.to] : ''),
+        model || actions[action],
+        timestamp(e),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      words.append(meta, document.createTextNode(e.text));
+      if (e.why) {
+        const why = document.createElement('em');
+        why.textContent = e.why;
+        words.append(why);
+      }
+      button.append(kind, words);
+      button.onclick = () => seek(i);
+      box.append(button);
+    }
+    if (!box.children.length) box.innerHTML = '<p class="empty">Updates will appear here.</p>';
+  }
+  $('updateCount').textContent = box.querySelectorAll('.update').length;
+  let shown;
+  for (const row of box.children) {
+    const i = Number(row.dataset.index);
+    row.classList.toggle('current', i === pos);
+    row.classList.toggle('later', i > pos);
+    if (i === pos) shown = row;
+  }
+  // Follow the timeline inside the list without scrolling the page.
+  if (shown && listed.pos !== pos) {
+    const top = shown.offsetTop;
+    if (top < box.scrollTop || top + shown.offsetHeight > box.scrollTop + box.clientHeight)
+      box.scrollTop = top - 8;
+  }
+  listed.pos = pos;
 }
 // Allocate the closest side of the room first. On ties, the first robot
 // there keeps its place. Each column fits one 55px work area and name tag.
@@ -753,16 +809,16 @@ function drawTiles(t) {
     const context = canvas.getContext('2d');
     const scale = frame.width / 320;
     const team = cast.length > 1;
-    const w = team ? 320 : 176;
+    // Match the crop to the tile so the robot keeps its proportions.
+    const aspect = canvas.clientWidth / canvas.clientHeight || 176 / 82;
+    let w = team ? 320 : 176,
+      h = Math.round(w / aspect);
+    if (team) h = Math.max(130, Math.min(192, h));
+    else if (h < 64) w = Math.min(320, Math.round((h = 64) * aspect));
+    h = Math.min(192, h);
     // Keep side stations visible in portrait mosaics.
-    const h = team
-      ? Math.min(
-          192,
-          Math.max(145, Math.round((320 * canvas.clientHeight) / Math.max(1, canvas.clientWidth))),
-        )
-      : 82;
-    const left = team ? 0 : Math.max(0, Math.min(cast[0].x - 88, 144));
-    const top = team ? Math.min(40, 192 - h) : Math.min(110, cast[0].y - 62);
+    const left = team ? 0 : Math.max(0, Math.min(cast[0].x - w / 2, 320 - w));
+    const top = team ? Math.min(40, 192 - h) : Math.max(0, Math.min(cast[0].y - 21 - h / 2, 192 - h));
     if (canvas.width !== w * scale || canvas.height !== h * scale) {
       canvas.width = w * scale;
       canvas.height = h * scale;
@@ -832,7 +888,7 @@ function showRooms() {
     if (!tiles.has(id)) {
       const button = document.createElement('button');
       button.className = 'tile';
-      button.innerHTML = '<canvas width="176" height="82"></canvas><b></b><small></small><span></span>';
+      button.innerHTML = '<canvas width="176" height="82"></canvas><b></b><small><i></i><em></em></small><span></span>';
       button.onclick = () => selectRoom(id);
       const card = document.createElement('div');
       card.className = 'roomCard';
@@ -877,7 +933,9 @@ function showRooms() {
     const brief = [sample ? 'Sample replay' : label || room.phase, timestamp(latest || {})]
       .filter(Boolean)
       .join(' · ');
-    button.querySelector('small').textContent = brief;
+    button.querySelector('small em').textContent = brief;
+    button.querySelector('small i').innerHTML = latest ? icon(cue.action) : '';
+    button.querySelector('small i').hidden = !latest;
     button.title = room.phase + ' · ' + (latest?.text || room.title);
     button.querySelector('span').textContent = latest?.text || room.title;
   }
@@ -944,6 +1002,7 @@ if (compact) {
   $('allRooms').onclick = showRooms;
   $('allRooms').hidden = !window.pocketDesktop && !remote;
   $('switcher').append($('menuButton'), $('closeRoom'));
+  document.querySelector('aside').append(document.querySelector('.updates'));
 } else {
   document.querySelector('header').after($('noRooms'));
 }

@@ -46,7 +46,7 @@ Build the app on your Mac with a recent Swift compiler and macOS SDK. It uses Ap
 open 'Pocket Lab.app'
 ```
 
-Drag the title bar to move the window. Use **Menu → Keep on top** or **⌘P** to pin the window. Resizing the mosaic vertically reveals longer summaries. Click a room to see its most recent update, **Menu → Research board** for the goal and findings, or **Menu → Activity log** for the full history. The Mac menu bar also offers **View → Theme** (⌘T), **All Rooms** (⌘1) and **Reopen Rooms** (⌘R). Pause and rewind affect only the display. Play jumps back to live updates.
+Drag the title bar to move the window. Use **Menu → Keep on top** or **⌘P** to pin the window. Each room tile shows the start of its latest update. Resizing the window vertically shows more of it. Click a room to open it. The goal is on a large note beside the scene, with every update listed below it, newest first. Each update has an icon for its type. Click an update to replay the room from that point. **Menu → Research board** shows the findings. The Mac menu bar also offers **View → Theme** (⌘T), **All Rooms** (⌘1) and **Reopen Rooms** (⌘R). Pause and rewind affect only the display. Play jumps back to live updates.
 
 ## Watch from another computer
 
