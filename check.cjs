@@ -51,7 +51,7 @@ async function check() {
     const finding = 'Literal </script><script>window.injected=true</script> ✓';
     cli('pip', 'finding', finding);
     await page.waitForFunction(() => document.querySelector('#progress').max === '3');
-    assert.equal(await text('#who'), 'Pip');
+    assert.equal(await text('#who'), 'Assistant 1');
     assert.equal(await text('#count'), '0');
     await click('#play');
     await waitFor(finding);
@@ -59,7 +59,7 @@ async function check() {
     assert.equal(await page.locator('.update:visible').count(), 3, 'List every update beside the scene');
     assert.match(await text('.update.current'), /Posting a finding/);
     await page.locator('.update').last().click();
-    assert.match(await text('.update.current'), /Miso → Pip/);
+    assert.match(await text('.update.current'), /Researcher → Assistant 1/);
     assert.equal(await page.locator('.update.later').count(), 2);
     await click('#play');
     await waitFor(finding);
@@ -69,7 +69,7 @@ async function check() {
     await click('#close');
     await click('#menuButton');
     await click('#logButton');
-    assert.match(await text('#detail'), /Miso · To Pip/);
+    assert.match(await text('#detail'), /Researcher · To Assistant 1/);
     await click('#close');
     cli('miso', 'test', 'Cell preview.', '--model', 'CellGemma');
     cli('pip', 'test', 'Folding preview.', '--model', 'AlphaFold');
