@@ -94,56 +94,16 @@ const demo = [
   ],
 ].map(([agent, action, text, why, to]) => ({ agent, action, text, why, to }));
 
-// Small pixel icons drawn on a common 16×16 grid.
-const icons = {
-  rooms: 'M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z',
-  reopen: 'M1 2h2v3h2V3h8v2h2v8H6v-2h7V5H6v2h2v2H1z',
-  computer: 'M1 1h14v10H9v2h4v2H3v-2h4v-2H1z',
-  pin: 'M4 1h8v2h-1v4h2v3H9v4H8v2H7v-6H3V7h2V3H4z',
-  cli: 'M1 3h2v2H1zm2 2h2v2H3zm2 2h2v2H5zM3 9h2v2H3zm-2 2h2v2H1zm6 0h8v2H7z',
-  arrow: 'M4 2h10v10h-2V6h-2V4H4z M8 6h2v2H8zm-2 2h2v2H6zm-2 2h2v2H4zm-2 2h2v2H2zM10 4h2v2h-2z',
-  next: 'M2 2h2v2h3v2h3v4H7v2H4v2H2zM11 2h3v12h-3z',
-  prev: 'M14 2h-2v2H9v2H6v4h3v2h3v2h2zM5 2H2v12h3z',
-  pause: 'M3 2h4v12H3zm6 0h4v12H9z',
-  play: 'M3 1h2v2h3v2h3v2h3v2h-3v2H8v2H5v2H3z',
-  expand: 'M1 1h6v2H3v4H1zm8 0h6v6h-2V3H9zM1 9h2v4h4v2H1zm12 0h2v6H9v-2h4z',
-  log: 'M1 2h3v3H1zm5 0h9v3H6zM1 7h3v3H1zm5 0h9v3H6zM1 12h3v3H1zm5 0h9v3H6z',
-  mute: 'M0 5h4V3h2V1h2v14H6v-2H4v-2H0zm10 0h2v2h-2zm4 0h2v2h-2zm-2 2h2v2h-2zm-2 2h2v2h-2zm4 0h2v2h-2z',
-  sound: 'M0 5h4V3h2V1h2v14H6v-2H4v-2H0zm10 0h2v6h-2zm2-3h2v2h-2zm2 2h2v8h-2zm-2 8h2v2h-2z',
-  heart: 'M1 3h2V1h4v2h2V1h4v2h2v6h-2v2h-2v2H9v2H7v-2H5v-2H3V9H1z',
-  board: 'M2 2h3V1h2V0h2v1h2v1h3v14H2z',
-  check: 'M0 2h2V0h12v2h2v12h-2v2H2v-2H0z',
-  search: 'M1 3h2V1h7v2h2v7h-1v1h2v2h2v2h-3v-2h-2v-2H3v-1H1z',
-  test: 'M5 1h6v2h-1v4h1v1h1v2h2v4h-1v1H3v-1H2v-4h2V8h1V7h1V3H5z',
-  think: 'M4 1h8v1h2v7h-2v2h-1v2H5v-2H4V9H2V3h2zm2 13h4v2H6z',
-  write: 'M1 11h2V9h2V7h2V5h2V3h2V1h3v1h1v3h-2v2h-2v2H9v2H7v2H5v2H1z',
-  assign: 'M0 3h16v10H0z',
-  close:
-    'M2 2h2v2H2zm2 2h2v2H4zm2 2h4v4H6zm4 4h2v2h-2zm2 2h2v2h-2zM2 12h2v2H2zm2-2h2v2H4zm6-6h2v2h-2zm2-2h2v2h-2z',
-  idle: 'M1 7h3v3H1zm6 0h3v3H7zm6 0h3v3h-3z',
-};
-const accents = {
-  computer: '<path fill="#9de9ed" d="M3 3h10v6H3z"/>',
-  pin: '<path fill="#ff8f7a" d="M6 3h4v5H6z"/>',
-  heart:
-    '<path fill="#ff7983" d="M2 4h2V2h2v1h1v2h2V3h1V2h2v2h2v4h-2v2h-2v2H9v1H7v-1H6v-2H4V8H2z"/><path fill="white" d="M4 4h2v2H4z"/>',
-  board:
-    '<path fill="#e99c60" d="M3 3h10v12H3z"/><path fill="#fffada" d="M4 4h8v10H4z"/><path d="M5 2h6v3H5zm0 5h6v1H5zm0 2h6v1H5zm0 2h4v1H5z"/><path fill="#aaa0c5" d="M6 2h4v2H6z"/>',
-  check:
-    '<path fill="#93e3b2" d="M1 2h1V1h12v1h1v12h-1v1H2v-1H1z"/><path d="M3 7h2v2H3zm2 2h2v2H5zm2-2h2v2H7zm2-2h2v2H9zm2-2h2v2h-2z"/>',
-  search: '<path fill="#86dffc" d="M3 4h1V3h5v1h1v4H9v1H4V8H3z"/><path fill="white" d="M4 4h2v2H4z"/>',
-  test: '<path fill="white" d="M7 3h2v6H7z"/><path fill="#70e6b9" d="M5 9h6v2h2v2H3v-2h2z"/>',
-  think: '<path fill="#ffdb6c" d="M5 2h6v1h1v5h-2v2H6V8H4V3h1z"/><path fill="white" d="M5 4h2v2H5z"/>',
-  write: '<path fill="#ffac59" d="M3 11h2V9h2V7h2V5h2v2H9v2H7v2H5v2H3z"/>',
-  assign: '<path fill="#ffc586" d="M1 5h14v7H1z"/><path fill="none" stroke="currentColor" d="M1 4l7 5 7-5"/>',
-};
-// The same icons inked by hand on a 24×24 page for the Stick robots theme.
 const doodles = {
   rooms:
     '<path d="M3.4 3.6q3.8-.4 7 .2l-.2 6.6q-3.4.3-6.9-.1zM13.6 3.4q3.6-.2 7 .3l-.3 6.5q-3.3.4-6.8 0zM3.6 13.6q3.5-.3 6.8.1l.1 6.8q-3.6.2-7-.2zM13.5 13.8q3.6-.4 7 0l-.1 6.6q-3.5.4-6.9-.1z" fill="#c8f0dc"/>',
   reopen: '<path d="M19.6 12.4A7.6 7.6 0 1 1 16.8 6.3"/><path d="M13.2 6.6l3.8-.4.2-3.9"/>',
   computer:
     '<path d="M3 4.2q9-.6 18 .1l-.2 11.2q-8.8.5-17.6 0z" fill="#d6eef7"/><path d="M12 15.6v3.6M7.6 20.2q4.4-.6 8.8 0"/><path d="M6.4 8l2.6 2-2.6 2M10.6 12.4h3" stroke-width="1.5"/>',
+  workers:
+    '<path d="M5.4 8.2q6.6-.6 13.2 0l-.2 9.6q-6.4.5-12.8 0z" fill="#c8f0dc"/><path d="M12 8V4.4M9 12.4h.2M15 12.4h.2" stroke-width="2"/><path d="M9.6 15.2q2.4.6 4.8 0M3.4 11.6v3M20.6 11.6v3"/>',
+  contrib:
+    '<path d="M12 3.4l2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7z" fill="#ffe79d"/>',
   pin: '<path d="M8.4 3.4q3.8-.6 7.4.2l-1 5.6 3 3.4q-5.6 1-11.8 0l3-3.4z" fill="#f4b3a8"/><path d="M12 12.8l-.2 8.6"/>',
   cli: '<path d="M4.4 7.2l5 4.6-5 4.8M12 17.4q3.8-.5 7.6 0"/>',
   arrow: '<path d="M5.4 18.6L18 6M9 5.6q4.8-.4 9.4.2.4 4.6.2 9.2"/>',
@@ -177,11 +137,7 @@ function icon(key) {
   if (modelStations[key]) key = 'test';
   key = { goal: 'board', finding: 'check', done: 'check' }[key] || key;
   return (
-    '<svg class="pixelIcon" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor"><path d="' +
-    icons[key] +
-    '"/>' +
-    (accents[key] || '') +
-    '</svg><svg class="inkIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    '<svg class="inkIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
     doodles[key] +
     '</svg>'
   );
@@ -197,7 +153,7 @@ const followCLI = !saved && params.has('live') && !remote;
 const rooms = saved
   ? { recording: { title: 'Recording', events: JSON.parse(saved.textContent), phase: 'replay' } }
   : followCLI
-    ? { home: { title: 'Pocket Lab', events: [], phase: 'live' } }
+    ? { home: { title: 'Longevidence Lab', events: [], phase: 'live' } }
     : { demo: { title: 'Demo', events: demo, phase: 'demo' } };
 let activeRoom = Object.keys(rooms)[0],
   live = followCLI,
@@ -207,6 +163,7 @@ let activeRoom = Object.keys(rooms)[0],
 // the demo its own key so closing it can never suppress the first CLI run.
 const closedKey = 'pocketlab.closed.' + (window.pocketRemote || location.pathname);
 const closedRooms = new Set();
+let installPrompt;
 let showDemoAlongsideCLI = false;
 try {
   showDemoAlongsideCLI = localStorage.getItem(closedKey + '.demo') === 'open';
@@ -223,16 +180,77 @@ const running = (room) => ['running', 'finishing', 'live'].includes(room.phase);
 const timestamp = (e) =>
   e.at ? new Date(e.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false }) : '';
 
+// The log links public research sources. Everything else stays plain text.
+const sourceLink =
+  /https:\/\/(?:[a-z0-9-]+\.)*(?:longevidence\.org|ncbi\.nlm\.nih\.gov|doi\.org|arxiv\.org|biorxiv\.org|medrxiv\.org|clinicaltrials\.gov|europepmc\.org|github\.com)(?:[/?#][^\s<>"]*)?/g;
+function withLinks(node, text) {
+  let at = 0;
+  for (const match of text.matchAll(sourceLink)) {
+    const url = match[0].replace(/[.,;:!?)\]]+$/, '');
+    node.append(document.createTextNode(text.slice(at, match.index)));
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = url.replace(/^https:\/\/(www\.)?/, '');
+    node.append(a);
+    at = match.index + url.length;
+  }
+  node.append(document.createTextNode(text.slice(at)));
+  return node;
+}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let sketch = true;
-try {
-  sketch = localStorage.getItem('pocketlab.theme') !== 'pixel';
-} catch {}
-document.documentElement.classList.toggle('sketch', sketch);
+// A real process roster comes from the sandbox heartbeat. Leave recorded rooms alone.
+function phaseText(room) {
+  return room.phase === 'paused' && room.sandbox ? 'Quota paused' : room.phase;
+}
+// History belongs to the task at the selected event. Heartbeats describe only live work.
+function missionCast(room, fallback, event = room?.events?.at(-1), replay = false) {
+  if (!room?.sandbox) return fallback;
+  const submitted = event?.action === 'done';
+  const recorded = (replay || submitted) && Array.isArray(event?.team);
+  let people = room.roster;
+  if (recorded) {
+    const actor = event.assistant || 0;
+    people = [0, ...event.team].map((number) => ({
+      name: number ? 'Assistant ' + number : 'Researcher',
+      kind: number % robots.length,
+      action: submitted ? 'done' : number === actor ? activity(event).action : 'think',
+    }));
+  } else if (room.phase === 'paused') return [];
+  if (!Array.isArray(people)) return fallback;
+  const columns = Math.min(4, people.length);
+  return people.map(({ name, action, kind }, i) => ({
+    kind: kind ?? i % robots.length,
+    action: action ?? (i ? 'idle' : fallback[0]?.action || 'idle'),
+    x: 160 + ((i % columns) - (columns - 1) / 2) * 69,
+    y: people.length > 4 ? 93 + 66 * (Math.floor(i / 4) % 2) : 120,
+    label: name,
+  }));
+}
 function renderer(canvas, resident, scale = 3) {
-  canvas.width = 320 * (sketch ? scale : 1);
-  canvas.height = 192 * (sketch ? scale : 1);
-  return (sketch ? makeSketchRoom : makeRoom)(canvas, resident);
+  canvas.width = 320 * scale;
+  canvas.height = 192 * scale;
+  const scene = makeSketchRoom(canvas, resident);
+  return (t, cast, mail) => {
+    const people = cast.length > 8 && cast[0]?.label
+      ? cast.slice((Math.floor(t / 5) % Math.ceil(cast.length / 8)) * 8).slice(0, 8)
+      : cast;
+    scene(t, people, mail);
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.setTransform(canvas.width / 320, 0, 0, canvas.height / 192, 0, 0);
+    ctx.font = 'bold 9px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    for (const { label, x, y, kind } of people) {
+      if (!label) continue;
+      ctx.fillStyle = robots[kind][1];
+      ctx.fillRect(x - 33, y + 3, 66, 13);
+      ctx.fillStyle = '#19212b';
+      ctx.fillText(label, x, y + 13, 63);
+    }
+    ctx.restore();
+  };
 }
 let paint = renderer($('scene'));
 const dialog = document.querySelector('dialog');
@@ -243,8 +261,9 @@ const waiting = {
   text: 'Waiting for the first update. Use Connect agent to start a goal.',
 };
 let events = rooms[activeRoom].events;
-// Open the sample while the whole team is working. Recorded sessions start at the goal.
-let pos = events === demo ? 8 : 0,
+// A connected room can replay a snapshot while new events arrive.
+let pos = 0,
+  replaying = false,
   playing = !reduced || live;
 let speed = 1,
   elapsed = 0,
@@ -254,16 +273,13 @@ let speed = 1,
 let bots = [],
   current = waiting;
 function portrait(canvas, kind, action = 'idle') {
-  const scale = sketch ? 4 : 1;
+  const scale = 4;
   canvas.width = canvas.height = 44 * scale;
   const ctx = canvas.getContext('2d');
   ctx.scale(scale, scale);
-  const drawActor = sketch ? drawSketchRobot : drawRobot;
-  if (sketch) {
-    ctx.translate(22, 41);
-    ctx.scale(0.84, 0.84);
-    drawActor(ctx, kind, 0, 0, 0, action);
-  } else drawActor(ctx, kind, 22, 40, 0, action);
+  ctx.translate(22, 41);
+  ctx.scale(0.84, 0.84);
+  drawSketchRobot(ctx, kind, 0, 0, 0, action);
 }
 const members = agents.map((agent, kind) => {
   const button = document.createElement('button');
@@ -272,7 +288,7 @@ const members = agents.map((agent, kind) => {
     '<canvas width="44" height="44"></canvas><span><strong>' +
     names[agent] +
     '</strong><span class="role">' +
-    (kind ? 'Subagent' : 'Lead') +
+    (kind ? 'Assistant ' + kind : 'Researcher') +
     '</span><small></small></span><i></i>';
   portrait(button.firstChild, kind);
   $('roster').append(button);
@@ -295,17 +311,36 @@ function chirp(notes = [523, 659]) {
     tone.stop(start + 0.15);
   });
 }
+const goLive = document.createElement('button');
+goLive.id = 'goLive';
+goLive.textContent = 'Live';
+goLive.title = 'Jump to the latest update';
+goLive.style.cssText = 'width:auto;padding:0 6px;background:var(--mint);font-weight:bold';
+$('speed').after(goLive);
+function followLatest() {
+  replaying = false;
+  events = rooms[activeRoom].events;
+  playing = true;
+  render(events.length - 1, false);
+}
+goLive.onclick = followLatest;
 function togglePlay(on) {
   playing = on;
-  const title = on ? 'Pause' : live ? 'Follow live' : pos === events.length - 1 ? 'Replay' : 'Play';
+  const last = pos === events.length - 1;
+  const finished = last && current.action === 'done';
+  const title = on ? 'Pause' : last && events.length > 1 && (!live || finished) ? 'Replay' : 'Play';
   $('play').title = title;
   $('play').setAttribute('aria-label', title);
   $('play').innerHTML = icon(on ? 'pause' : 'play');
-  const status = on ? 'replay' : pos === events.length - 1 ? 'complete' : 'paused';
-  const phase = solo() ? rooms[activeRoom].phase : 'Live';
-  $('mode').classList.toggle('live', live && on && (!solo() || running(rooms[activeRoom])));
-  $('mode').textContent = live ? (on ? phase : 'Paused') : (saved ? 'Lab ' : 'Demo ') + status;
-  $('speed').hidden = live;
+  const status = on ? 'replay' : last ? 'complete' : 'paused';
+  const phase = finished ? 'Submitted' : solo() ? phaseText(rooms[activeRoom]) : 'Live';
+  const following = live && on && !replaying;
+  $('mode').classList.toggle('live', following && !finished && (!solo() || running(rooms[activeRoom])));
+  $('mode').textContent = live
+    ? following || (finished && !on) ? phase : on ? 'Replay' : 'Paused'
+    : (saved ? 'Lab ' : 'Demo ') + status;
+  $('speed').hidden = following;
+  goLive.hidden = !live || following;
 }
 function describe(event) {
   const { model, action } = activity(event);
@@ -355,7 +390,7 @@ function render(index, animate = true) {
   const cast = castFor(
     history,
     solo() ? [current.agent] : agents,
-    solo() && playing && !running(rooms[activeRoom]),
+    solo() && playing && !replaying && !running(rooms[activeRoom]),
   );
   tags.forEach((tag, i) => (tag.hidden = members[i].hidden = i >= cast.length));
   bots = cast.map(({ agent, kind, x, y, action, model }, i) => {
@@ -407,16 +442,16 @@ function listUpdates() {
       const words = document.createElement('span');
       const meta = document.createElement('small');
       meta.textContent = [
-        !solo() && names[e.agent] + (e.to ? ' → ' + names[e.to] : ''),
+        e.assistant ? 'Assistant ' + e.assistant : !solo() && names[e.agent] + (e.to ? ' → ' + names[e.to] : ''),
         model || actions[action],
         timestamp(e),
       ]
         .filter(Boolean)
         .join(' · ');
       words.append(meta, document.createTextNode(e.text));
-      if (e.why) {
+      if (e.detail || e.why) {
         const why = document.createElement('em');
-        why.textContent = e.why;
+        why.textContent = e.detail || e.why;
         words.append(why);
       }
       button.append(kind, words);
@@ -509,12 +544,12 @@ function draw(dt) {
     // Now and then a working robot steps back from its bench to check
     // something on its tablet, then returns. The offsets stagger the team.
     const errand =
-      playing && !reduced && !['idle', 'done'].includes(p.pose) && (clock + 8 + p.kind * 5.3) % 19 < 2.4;
+      live && !replaying && playing && !reduced && !['idle', 'done'].includes(p.pose) && (clock + 8 + p.kind * 5.3) % 19 < 2.4;
     const ty = p.ty - (errand ? 12 : 0);
     const dx = p.tx - p.x,
       dy = ty - p.y,
       d = Math.hypot(dx, dy);
-    const step = Math.min(d, dt * 82);
+    const step = Math.min(d, dt * (live && !replaying ? 82 : 480));
     if (d) {
       p.x = Math.round(p.x + (dx / d) * step);
       p.y = Math.round(p.y + (dy / d) * step);
@@ -529,16 +564,21 @@ function draw(dt) {
   }
   let mail;
   const recipient = current.to || (current.action === 'finding' && current.agent !== 'miso' ? 'miso' : null);
-  if (!solo() && recipient && playing && !reduced && elapsed < 2) {
+  if (!solo() && recipient && playing && !reduced && elapsed < 0.8) {
     const from = bots[agents.indexOf(current.agent)],
       to = bots[agents.indexOf(recipient)],
-      f = elapsed / 2;
+      f = elapsed / 0.8;
     mail = {
       x: Math.round(from.x + (to.x - from.x) * f),
       y: Math.round(from.y + (to.y - from.y) * f - 17 - 44 * Math.sin(f * Math.PI)),
     };
   }
-  paint(clock, bots, mail);
+  const room = rooms[activeRoom];
+  const history = replaying || !playing;
+  if (room?.roster || (room?.sandbox && (room.phase === 'paused' || (Array.isArray(current.team) && (history || current.action === 'done'))))) {
+    tags.forEach((tag) => (tag.hidden = true));
+  }
+  paint(clock, missionCast(rooms[activeRoom], bots, current, history), mail);
 }
 function seek(index) {
   playing = false;
@@ -550,11 +590,11 @@ $('next').onclick = () => seek(pos + 1);
 $('progress').oninput = (e) => seek(Number(e.target.value));
 $('play').onclick = () => {
   if (playing) return togglePlay(false);
-  if (live) {
-    playing = true;
-    render(events.length - 1, false);
-  } else if (pos === events.length - 1) render(0, false);
-  togglePlay(live || events.length > 1);
+  const last = pos >= events.length - 1;
+  if (live && last && (current.action !== 'done' || events.length < 2)) return followLatest();
+  replaying = live;
+  if (last) render(0, false);
+  togglePlay(events.length > 1);
 };
 
 $('speed').onclick = () => {
@@ -600,7 +640,7 @@ const shortcuts = {
 function openDialog(title) {
   $('detail').replaceChildren();
   $('modalTitle').textContent = title;
-  $('back').hidden = title === 'Pocket Lab';
+  $('back').hidden = title === 'Longevidence Lab';
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
   $('modalTitle').focus({ preventScroll: true });
@@ -608,47 +648,38 @@ function openDialog(title) {
 // The preview is independent of the feed, clock, and paused timeline.
 let previewTime = 0;
 function previewModels() {
-  const drawActor = sketch ? drawSketchRobot : drawRobot;
   document.querySelectorAll('.modelPreview canvas').forEach((canvas, kind) => {
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, 64, 60);
-    drawActor(ctx, kind, 32, 55, previewTime, canvas.dataset.station);
+    drawSketchRobot(ctx, kind, 32, 55, previewTime, canvas.dataset.station);
   });
 }
-function refreshPicker() {
-  for (const button of document.querySelectorAll('[data-theme]')) {
-    button.setAttribute('aria-pressed', String((button.dataset.theme === 'sketch') === sketch));
-  }
+function preparePreviews() {
   for (const canvas of document.querySelectorAll('.modelPreview canvas')) {
-    const scale = sketch ? 4 : 1;
+    const scale = 4;
     canvas.width = 64 * scale;
     canvas.height = 60 * scale;
     canvas.getContext('2d').scale(scale, scale);
   }
   previewModels();
 }
-function chooseTheme(next) {
-  if (sketch === next) return;
-  sketch = next;
-  document.documentElement.classList.toggle('sketch', sketch);
-  try {
-    localStorage.setItem('pocketlab.theme', sketch ? 'sketch' : 'pixel');
-  } catch {}
-  paint = renderer($('scene'), solo()?.[2]);
-  for (const [id, tile] of tiles) tile.paintTile = renderer(tile.frame, jobs[id]?.[2], 2);
-  members.forEach((row, i) => portrait(row.firstChild, i));
-  portrait($('portrait'), robotId(current.agent), current.action === 'done' ? 'done' : 'idle');
-  if (overview) drawTiles(overviewTick / 10);
-  else draw(0);
-  refreshPicker();
+function watchDemo(event) {
+  event.preventDefault();
+  rooms.demo ??= { title: 'Demo', events: demo, phase: 'demo' };
+  closedRooms.delete('demo');
+  showDemoAlongsideCLI = true;
+  dialog.close();
+  selectRoom('demo');
 }
 function showMenu() {
-  openDialog('Pocket Lab');
+  openDialog('Longevidence Lab');
   $('detail').append($('menu').content.cloneNode(true));
-  for (const button of document.querySelectorAll('[data-theme]')) {
-    button.onclick = () => chooseTheme(button.dataset.theme === 'sketch');
-  }
-  refreshPicker();
+  const watch = document.createElement('button');
+  watch.id = 'watchDemo';
+  watch.innerHTML = icon('play') + 'Watch demo';
+  watch.onclick = watchDemo;
+  $('previewButton').before(watch);
+  offerInstall();
   $('previewButton').onclick = showPreviews;
   $('boardButton').hidden = $('logButton').hidden = overview;
   $('boardButton').onclick = showBoard;
@@ -663,12 +694,230 @@ function showMenu() {
   $('reopenRooms').disabled = !count;
   $('reopenRooms').onclick = showClosedRooms;
   $('connect').onclick = showAgentSetup;
+  if (sandboxControls) {
+    $('sandboxGroup').hidden = false;
+    $('contribButton').onclick = showContributions;
+    $('workersButton').onclick = showWorkers;
+    if (!viewOnly)
+      labRequest('workers')
+        .then((data) => {
+          const button = $('workersButton');
+          if (!button) return;
+          button.hidden = false;
+          const on = data.clis.reduce((sum, cli) => sum + cli.slots.filter((s) => s.on).length, 0);
+          button.querySelector('small').textContent = on + ' on';
+        })
+        .catch(() => {});
+  }
   $('computer').hidden = $('pin').hidden = !window.pocketDesktop;
   if (window.pocketDesktop) {
     $('computer').querySelector('small').textContent = window.pocketRemote || thisComputer;
     $('computer').onclick = showComputer;
     $('pin').onclick = () => tellHost({ action: 'pin' });
     updatePin(window.pocketPinned);
+  }
+}
+// Docker sandbox controls. They use the same native channel as the usage panel.
+const sandboxControls = window.pocketDesktop
+  ? !!(window.pocketRemote && window.webkit?.messageHandlers?.lab)
+  : params.has('rooms');
+const viewOnly = location.pathname.includes('/view/');
+const labPending = new Map();
+let labSerial = 0;
+if (window.pocketDesktop && window.webkit?.messageHandlers?.lab)
+  window.labQuotaReply = (id, status, body) => labPending.get(id)?.({ status, body });
+async function labRequest(path, values) {
+  let reply;
+  if (window.pocketDesktop) {
+    const id = 'lab-' + ++labSerial;
+    reply = await new Promise((resolve) => {
+      const timer = setTimeout(() => {
+        labPending.delete(id);
+        resolve({ status: 0 });
+      }, 8000);
+      labPending.set(id, (response) => {
+        clearTimeout(timer);
+        labPending.delete(id);
+        resolve(response);
+      });
+      tellHost({ action: 'quota', path, id, body: values ? JSON.stringify(values) : '' });
+    });
+  } else {
+    const response = await fetch(path, {
+      method: values ? 'POST' : 'GET',
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
+      ...(values && {
+        headers: { 'Content-Type': 'application/json', 'X-Lab-Settings': '1' },
+        body: JSON.stringify(values),
+      }),
+    });
+    reply = { status: response.status, body: await response.text() };
+  }
+  if (reply.status !== 200) throw new Error(String(reply.status));
+  return JSON.parse(reply.body);
+}
+function element(parent, tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (cls) node.className = cls;
+  parent.append(node);
+  return node;
+}
+const launcher = 'curl -fsSL https://longevidence.org/challenge/go | sh -s -- --agents ';
+function slotState(slot) {
+  if (!slot.on) return slot.phase === 'stopped' ? 'Stopped' : 'Stopping…';
+  return (
+    { running: 'Working', waiting: 'Waiting for a task', paused: 'Paused for usage', offline: 'Offline' }[slot.phase] ||
+    'Starting…'
+  );
+}
+let workersTimer;
+function showWorkers() {
+  openDialog('Workers');
+  const view = element($('detail'), 'div', null, 'workers');
+  const note = element($('detail'), 'p', '', 'note');
+  note.setAttribute('role', 'status');
+  let data;
+  async function change(cli, slots) {
+    view.querySelectorAll('button').forEach((b) => (b.disabled = true));
+    try {
+      draw(await labRequest('workers', { cli: cli.id, slots, revision: data.revision }));
+      note.textContent = 'Saved. Workers pick this up within a few seconds.';
+    } catch (error) {
+      note.textContent = error.message === '409' ? 'Workers changed elsewhere. Showing the latest.' : 'Could not save. Try again.';
+      refresh();
+    }
+  }
+  function draw(next) {
+    data = next;
+    view.replaceChildren();
+    for (const cli of data.clis) {
+      const section = element(view, 'section', null, 'workerCli');
+      const head = element(section, 'div', null, 'workerHead');
+      element(head, 'h3', cli.label);
+      element(head, 'small', cli.slots.filter((s) => s.on).length + ' on');
+      const switches = cli.slots.map((s) => s.on);
+      for (const slot of cli.slots) {
+        const row = element(section, 'div', null, 'workerRow' + (slot.on ? '' : ' off'));
+        const words = element(row, 'div');
+        const line = element(words, 'div', null, 'workerLine');
+        element(line, 'b', 'Worker ' + slot.slot);
+        element(line, 'span', slotState(slot), 'workerPhase ' + (slot.on ? slot.phase : 'stopped'));
+        if (slot.question || slot.title) element(words, 'p', slot.question || slot.title);
+        if (slot.question && slot.title) element(words, 'small', slot.title);
+        const toggle = element(row, 'button', slot.on ? 'Stop' : 'Start', 'raised');
+        toggle.onclick = () => change(cli, switches.map((on, i) => (i === slot.slot - 1 ? !slot.on : on)));
+      }
+      const add = element(section, 'button', '+ Add worker', 'raised join addWorker');
+      add.onclick = () => {
+        const next = [...switches];
+        const free = next.indexOf(false);
+        if (free >= 0) next[free] = true;
+        else next.push(true);
+        change(cli, next);
+      };
+    }
+    if (data.available.length) {
+      element(view, 'h3', 'Add another CLI');
+      element(view, 'p', 'Run this on the computer with your workers. It signs in the new CLI and starts it next to the others.');
+      const running = data.clis.map((c) => c.id);
+      for (const cli of data.available) {
+        const command = launcher + [...running, cli.id].join(',');
+        const row = element(view, 'div', null, 'workerCommand');
+        element(row, 'b', cli.label);
+        element(row, 'pre', command);
+        const copy = element(row, 'button', 'Copy', 'raised');
+        copy.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(command);
+            copy.textContent = 'Copied!';
+          } catch {
+            getSelection().selectAllChildren(row.querySelector('pre'));
+            copy.textContent = 'Selected';
+          }
+        };
+      }
+    }
+  }
+  async function refresh() {
+    try {
+      draw(await labRequest('workers'));
+    } catch {
+      if (!data) view.textContent = 'Could not reach the workers. Check the connection and reopen.';
+    }
+  }
+  clearInterval(workersTimer);
+  workersTimer = setInterval(() => {
+    if (!dialog.open || !$('detail').contains(view)) return clearInterval(workersTimer);
+    if (!document.hidden && !view.querySelector('button:disabled')) refresh();
+  }, 4000);
+  refresh();
+}
+const outcomes = {
+  submitted: 'Submitted',
+  handed_off: 'Saved for others to continue',
+  released: 'Released',
+  running: 'In progress',
+};
+const number = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+const duration = (seconds) =>
+  seconds >= 3600 ? (seconds / 3600).toFixed(1) + ' h' : Math.max(1, Math.round(seconds / 60)) + ' min';
+const when = (at) =>
+  new Date(at * 1000).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+async function showContributions() {
+  openDialog('My contributions');
+  const view = element($('detail'), 'div', 'Loading…', 'contributions');
+  let data;
+  try {
+    data = await labRequest('contributions');
+  } catch {
+    view.textContent = 'Could not load contributions. Check the connection and reopen.';
+    return;
+  }
+  view.replaceChildren();
+  const t = data.totals;
+  const stats = element(view, 'div', null, 'contribTotals');
+  for (const [value, label] of [
+    [t.sessions, t.sessions === 1 ? 'task' : 'tasks'],
+    [t.submitted, 'submitted'],
+    [t.handed_off, 'saved for others'],
+    [duration(t.seconds), 'agent time'],
+    [t.tokens ? number(t.tokens) : '–', 'tokens'],
+  ]) {
+    const cell = element(stats, 'div');
+    element(cell, 'b', typeof value === 'number' ? number(value) : value);
+    element(cell, 'small', label);
+  }
+  const account = element(view, 'a', 'Everything your account contributed, on longevidence.org', 'contribAccount');
+  account.href = 'https://longevidence.org/challenge/account';
+  account.target = '_blank';
+  account.rel = 'noopener';
+  if (!t.sessions) element(view, 'p', 'Finished tasks appear here as your workers complete them.');
+  for (const cli of data.clis) {
+    for (const worker of cli.workers) {
+      const tasks = worker.sessions.length;
+      element(view, 'h3', cli.label + ' · Worker ' + worker.slot + ' · ' + tasks + (tasks === 1 ? ' task' : ' tasks'));
+      const list = element(view, 'ul', null, 'contribList');
+      for (const s of worker.sessions) {
+        const item = element(list, 'li');
+        const line = element(item, 'div', null, 'workerLine');
+        if (s.result) {
+          const link = element(line, 'a', s.title || s.task);
+          link.href = 'https://longevidence.org/science/' + s.result;
+          link.target = '_blank';
+          link.rel = 'noopener';
+        } else element(line, 'b', s.title || s.task);
+        element(line, 'span', outcomes[s.outcome] || 'Earlier work', 'workerPhase ' + (s.outcome || 'earlier'));
+        const facts = [when(s.start)];
+        if (s.end) facts.push(duration(s.end - s.start));
+        if (s.tokens) facts.push(number(s.tokens) + ' tokens');
+        if (s.agents > 1) facts.push(s.agents + ' agents');
+        if (s.mission_title) facts.unshift(s.mission_title);
+        element(item, 'small', facts.join(' · '));
+      }
+    }
   }
 }
 function updatePin(pinned) {
@@ -711,34 +960,63 @@ function showPreviews() {
       '</span>';
     document.querySelector('.modelPreview').append(card);
   }
-  refreshPicker();
+  preparePreviews();
 }
+// The full story: one section per task, newest first, its steps in order underneath.
 function showLog(agent) {
   openDialog(
     solo()
       ? solo()[0] + ' log'
       : agent
-        ? names[agent] + ' · ' + (agent === 'miso' ? 'Lead agent' : 'Subagent')
+        ? names[agent] + ' · ' + (agent === 'miso' ? 'Researcher' : 'Assistant ' + agents.indexOf(agent))
         : 'Activity log',
   );
-  for (let i = pos; i >= 0 && events.length; i--) {
-    const e = events[i];
-    if (agent && agent !== e.agent && agent !== e.to) continue;
-    const button = document.createElement('button');
-    button.className = 'event ' + e.agent + (i === pos ? ' current' : '');
-    const label = document.createElement('strong');
-    label.textContent = i + 1 + '. ' + names[e.agent] + ' · ' + describe(e);
-    button.append(label, document.createTextNode(e.text));
-    if (e.why) {
-      const why = document.createElement('small');
-      why.textContent = e.why;
-      button.append(why);
+  const room = rooms[activeRoom];
+  const tasks = [];
+  events.slice(0, pos + 1).forEach((e, i) => {
+    if (e.action === 'goal' || !tasks.length) tasks.push({ goal: e.action === 'goal' ? e : null, steps: [] });
+    if (e.action !== 'goal' && (!agent || agent === e.agent || agent === e.to)) tasks.at(-1).steps.push([e, i]);
+  });
+  for (const { goal, steps } of tasks.reverse()) {
+    if (agent && !steps.length) continue;
+    const section = document.createElement('section');
+    section.className = 'logTask';
+    if (goal) {
+      const head = document.createElement('h3');
+      head.textContent = goal.text;
+      const meta = document.createElement('small');
+      meta.textContent = [goal.provider, room?.sandbox && room.title !== goal.text && room.title, timestamp(goal)]
+        .filter(Boolean)
+        .join(' · ');
+      section.append(head, meta);
+      if (goal.detail) section.append(withLinks(document.createElement('p'), goal.detail));
     }
-    button.onclick = () => {
-      dialog.close();
-      seek(i);
-    };
-    $('detail').append(button);
+    for (const [e, i] of steps) {
+      const row = document.createElement('div');
+      row.className = 'event ' + e.agent + (i === pos ? ' current' : '');
+      const jump = document.createElement('button');
+      jump.title = 'Show this moment in the room';
+      const label = document.createElement('small');
+      label.textContent = [
+        e.assistant ? 'Assistant ' + e.assistant : !solo() && names[e.agent],
+        describe(e),
+        !solo() && timestamp(e),
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      const lead = document.createElement('strong');
+      lead.textContent = e.text;
+      jump.append(label, lead);
+      jump.onclick = () => {
+        dialog.close();
+        seek(i);
+      };
+      row.append(jump);
+      const more = [e.detail, !e.detail && e.why].filter(Boolean).join(' ');
+      if (more) row.append(withLinks(document.createElement('p'), more));
+      section.append(row);
+    }
+    $('detail').append(section);
   }
   if (!$('detail').children.length) $('detail').textContent = 'No activity yet.';
 }
@@ -747,7 +1025,7 @@ function showAgentSetup() {
   openDialog('Connect your agent');
   $('detail').append($('setup').content.cloneNode(true));
   if (compact) $('detail').append(document.querySelector('header a.join').cloneNode(true));
-  if (location.protocol === 'file:' || window.pocketDesktop) $('demoLink').remove();
+  $('demoLink').onclick = watchDemo;
   if (remote) {
     $('detail').querySelector('p').textContent =
       'This viewer follows ' +
@@ -784,17 +1062,28 @@ function tick() {
     }
     return;
   }
-  if (!$('connection').hidden) return;
+  if (!$('connection').hidden && (overview || (live && !replaying))) return;
   if (overview) {
     if (!reduced && ++overviewTick % 2 === 0) drawTiles(overviewTick / 10);
     return;
   }
-  if (!playing) return;
+  if (!playing) {
+    // Animate the selected submission without advancing the replay slider.
+    if (!reduced && current.action === 'done' && Array.isArray(current.team) && elapsed < 6) {
+      elapsed += 0.1;
+      clock += 0.1;
+      draw(0);
+    }
+    return;
+  }
   const dt = 0.1 * speed;
   elapsed += dt;
   if (!reduced) clock += dt;
-  if (!live && elapsed >= 7) {
-    if (pos === events.length - 1) return togglePlay(false);
+  if ((!live || replaying) && elapsed + 1e-6 >= (current.action === 'done' ? 4 : 1)) {
+    if (pos === events.length - 1) {
+      if (live && current.action !== 'done') return followLatest();
+      return togglePlay(false);
+    }
     render(pos + 1);
     chirp(current.action === 'done' ? [523, 659, 784, 1046] : [523, 659]);
   } else if (!reduced) draw(dt);
@@ -810,7 +1099,7 @@ async function sync() {
       updateHome(data);
       tag = response.headers.get('ETag');
     }
-    $('mode').textContent = playing ? 'Live' : 'Paused';
+    if (live && playing && !replaying && current.action !== 'done') $('mode').textContent = 'Live';
   } catch {
     $('mode').textContent = 'Reconnecting';
   } finally {
@@ -825,11 +1114,18 @@ window.receiveFeed = (snapshot) => {
   // A Docker viewer supplies its own room list. Older app versions receive
   // a copy of the first worker in events, so avoid displaying it twice.
   const cli = sandbox ? [] : snapshot.events;
-  if (!incoming || !Array.isArray(cli)) throw new Error('Invalid Pocket Lab feed');
+  if (!incoming || !Array.isArray(cli)) throw new Error('Invalid Longevidence Lab feed');
   if (Array.isArray(sandbox)) {
-    closedRooms.add('demo');
+    if (!showDemoAlongsideCLI) closedRooms.add('demo');
+    for (const id of Object.keys(jobs)) {
+      if (jobs[id][3] !== 'sandbox' || sandbox.some(([key]) => key === id)) continue;
+      delete jobs[id];
+      delete rooms[id];
+      roomOrder.splice(roomOrder.indexOf(id), 1);
+      if (activeRoom === id) overview = true;
+    }
     for (const [id, title] of sandbox) {
-      if (!/^(codex|agy|claude|opencode)(-\d+)?$/.test(id) || jobs[id]) continue;
+      if (!/^(codex|agy|claude|opencode|mission)(-\d+)?$/.test(id) || jobs[id]) continue;
       const index = roomOrder.indexOf('home');
       jobs[id] = [title, 'Waiting for a task.', index % robots.length, 'sandbox'];
       roomOrder.splice(index, 0, id);
@@ -840,7 +1136,7 @@ window.receiveFeed = (snapshot) => {
     const current = incoming[id],
       previous = lastFeed?.rooms[id];
     if (current && typeof current.log === 'string' && typeof current.phase === 'string') {
-      if (current.log !== previous?.log || current.phase !== previous?.phase) changes[id] = current;
+      if (current.log !== previous?.log || current.phase !== previous?.phase || JSON.stringify(current.roster) !== JSON.stringify(previous?.roster)) changes[id] = current;
     } else if (previous) {
       changes[id] = { phase: 'offline', log: previous.log };
     }
@@ -870,7 +1166,10 @@ async function syncRooms() {
     }
     window.connectionStatus('');
   } catch {
-    window.connectionStatus('Reconnecting to ' + location.host + '…');
+    if (activeRoom === 'demo' && !overview) {
+      window.connectionStatus('');
+      $('mode').textContent = 'Offline demo';
+    } else window.connectionStatus('Reconnecting to ' + location.host + '…');
   } finally {
     setTimeout(syncRooms, 2500);
   }
@@ -893,8 +1192,8 @@ function drawTiles(t) {
     else if (h < 64) w = Math.min(320, Math.round((h = 64) * aspect));
     h = Math.min(192, h);
     // Keep side stations visible in portrait mosaics.
-    const left = team ? 0 : Math.max(0, Math.min(cast[0].x - w / 2, 320 - w));
-    const top = team ? Math.min(40, 192 - h) : Math.max(0, Math.min(cast[0].y - 21 - h / 2, 192 - h));
+    const left = team ? 0 : Math.max(0, Math.min((cast[0]?.x ?? 160) - w / 2, 320 - w));
+    const top = team ? Math.min(40, 192 - h) : Math.max(0, Math.min((cast[0]?.y ?? 120) - 21 - h / 2, 192 - h));
     if (canvas.width !== w * scale || canvas.height !== h * scale) {
       canvas.width = w * scale;
       canvas.height = h * scale;
@@ -953,7 +1252,7 @@ function showRooms() {
   if (open.length === 1) return selectRoom(open[0]);
   $('mosaic').hidden = !open.length;
   $('noRooms').hidden = !!open.length;
-  $('roomTitle').textContent = 'Research rooms';
+  $('roomTitle').textContent = 'Longevidence Lab';
   $('mosaic').classList.toggle('fewRooms', open.length < 5);
   for (const [id, tile] of tiles) {
     if (!open.includes(id)) {
@@ -983,18 +1282,18 @@ function showRooms() {
     }
     const tile = tiles.get(id);
     const { button } = tile;
-    const team = !jobs[id];
+    const team = !jobs[id] || room.roster?.length > 1 || (room.events.at(-1)?.action === 'done' && room.events.at(-1).team?.length > 0);
     const sample = room.phase === 'demo';
     const history = sample ? demo.slice(0, 9) : room.events;
-    tile.cast = castFor(history, team ? agents : [room.events[0].agent], !team && !running(room));
+    tile.cast = missionCast(room, castFor(history, !jobs[id] ? agents : [room.events[0].agent], !team && !running(room)));
     button.classList.toggle('active', running(room));
     button.classList.toggle('teamTile', team);
-    const x = tile.cast[0].x;
+    const x = tile.cast[0]?.x ?? 160;
     button.firstChild.style.objectPosition = team ? 'center' : x < 80 ? 'left' : x > 240 ? 'right' : 'center';
     button.querySelector('b').textContent = room.title;
     const latest = room.phase === 'demo' ? demo[8] : room.events.at(-1);
     const cue = latest && activity(latest);
-    const label = running(room)
+    const label = room.sandbox && latest?.action === 'done' ? 'Submitted' : running(room)
       ? cue?.model ||
         modelStations[cue?.action]?.title ||
         {
@@ -1008,14 +1307,16 @@ function showRooms() {
           done: 'Finished',
         }[latest?.action]
       : null;
-    const brief = [sample ? 'Sample replay' : label || room.phase, timestamp(latest || {})]
+    const brief = [sample ? 'Sample replay' : label || phaseText(room), timestamp(latest || {})]
       .filter(Boolean)
       .join(' · ');
     button.querySelector('small em').textContent = brief;
     button.querySelector('small i').innerHTML = latest ? icon(cue.action) : '';
     button.querySelector('small i').hidden = !latest;
-    button.title = room.phase + ' · ' + (latest?.text || room.title);
-    button.querySelector('span').textContent = latest?.text || room.title;
+    button.title = (room.roster || []).map((p) => [p.name, p.provider, p.task].join(' · ')).join('\n') || room.phase + ' · ' + (latest?.text || room.title);
+    button.querySelector('span').textContent = room.sandbox && room.phase === 'paused' && latest?.action !== 'done'
+      ? 'Waiting for quota. Work resumes automatically when the budget allows.'
+      : latest?.text || room.title;
   }
   drawTiles(0);
 }
@@ -1031,23 +1332,24 @@ function selectRoom(id) {
 
   events = room.events;
   live = room.phase !== 'demo' && room.phase !== 'replay';
+  replaying = false;
   playing = live || !reduced;
   speed = 1;
   $('speed').textContent = '1×';
-  render(live ? events.length - 1 : saved ? 0 : 8, false);
+  render(live ? events.length - 1 : 0, false);
 }
 function updateHome(data) {
   const reset = rooms.home?.events[0]?.at !== data[0]?.at;
   const firstRun = !rooms.home;
-  rooms.home = { title: 'Pocket Lab', events: data, phase: 'live' };
+  rooms.home = { title: 'Longevidence Lab', events: data, phase: 'live' };
   // Replace the sample on first connection. It remains recoverable from Reopen.
   if (firstRun && rooms.demo && !showDemoAlongsideCLI) closedRooms.add('demo');
   if (overview) return showRooms();
-  if (firstRun && activeRoom === 'demo') {
+  if (firstRun && activeRoom === 'demo' && !showDemoAlongsideCLI) {
     if (closedRooms.has('home')) return showRooms();
     return selectRoom('home');
   }
-  if (activeRoom !== 'home') return;
+  if (activeRoom !== 'home' || replaying) return;
   events = data;
   render(playing || reset ? events.length - 1 : pos, !reset && playing);
   if (playing && events.length) chirp();
@@ -1060,13 +1362,15 @@ window.loadSession = (text) =>
       .map((line) => JSON.parse(line)),
   );
 window.loadRooms = (changes) => {
-  for (const [id, { phase, log }] of Object.entries(changes)) {
+  for (const [id, { phase, log, roster }] of Object.entries(changes)) {
     if (!jobs[id]) continue;
-    rooms[id] = { title: jobs[id][0], phase, events: roomEvents(id, log) };
+    rooms[id] = { title: jobs[id][0], phase, roster, sandbox: /^(codex|agy|claude|opencode|mission)(-\d+)?$/.test(id), events: roomEvents(id, log) };
   }
   $('allRooms').hidden = false;
   if (!started || overview) showRooms();
   else if (changes[activeRoom]) {
+    // Keep a selected historical event stable when another task replaces the log.
+    if (replaying || (!playing && rooms[activeRoom].sandbox)) return;
     events = rooms[activeRoom].events;
     render(playing ? events.length - 1 : pos, playing);
     if (playing) chirp();
@@ -1101,9 +1405,12 @@ function showBoard() {
 }
 
 render(pos, false);
-if (closedRooms.has(activeRoom)) showRooms();
+if (closedRooms.has(activeRoom) && navigator.onLine) showRooms();
 if (saved) $('credit').textContent = 'Recorded session · ' + events.length + ' events';
-if (remote) {
+if (!navigator.onLine && rooms.demo) {
+  $('mode').textContent = 'Offline demo';
+  window.addEventListener('online', () => location.reload(), { once: true });
+} else if (remote) {
   window.connectionStatus('Connecting to ' + (window.pocketRemote || location.host) + '…');
   if (!window.pocketDesktop) syncRooms();
 } else if (followCLI) {
@@ -1112,3 +1419,32 @@ if (remote) {
   sync();
 }
 setInterval(tick, 100);
+
+// Keep native webviews and exported recordings independent of the installed web app.
+if (!saved && !window.pocketDesktop && isSecureContext && /^https?:$/.test(location.protocol)
+    && 'serviceWorker' in navigator && !location.pathname.includes('/view/')) {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+    .catch(error => console.warn('Offline Lab unavailable', error));
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    if (dialog.open && $('watchDemo')) offerInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    $('installLab')?.remove();
+  });
+}
+
+function offerInstall() {
+  if (!installPrompt || $('installLab')) return;
+  const button = document.createElement('button');
+  button.id = 'installLab';
+  button.innerHTML = icon('computer') + 'Install Longevidence Lab';
+  button.onclick = () => {
+    installPrompt.prompt();
+    installPrompt = null;
+    button.remove();
+  };
+  $('watchDemo').before(button);
+}

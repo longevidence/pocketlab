@@ -5,6 +5,7 @@
     python3 lab.py goal "Can we reproduce the calculator?"
     python3 lab.py miso assign "Find the original tables" --to pip
     python3 lab.py pip search "Checking CDC tables" --why "We need baseline rates"
+    python3 lab.py pip finding "Rates match" --detail "Every CDC life-table row matches the calculator's input file."
 
 Set POCKET_LAB_LOG in all terminals to use a separate JSONL file for a run.
 """
@@ -28,12 +29,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 LOG = Path(os.environ.get("POCKET_LAB_LOG", "~/.longevidence/pocket-lab.jsonl")).expanduser().resolve()
-ASSETS = {"index.html", "lab.css", "lab.js", "models.js", "sprites.js", "sketch.js", "room.js", "rooms.js",
-          "jersey.woff2", "nunito.woff2", "patrick.woff2", "flask.svg"}
+ASSETS = {"manifest.webmanifest", "sw.js", "lab-180.png", "lab-192.png", "lab-512.png", "lab-maskable.png",
+          "index.html", "lab.css", "lab.js", "models.js", "sketch.js", "rooms.js",
+          "nunito.woff2", "flask.svg"}
 AGENTS = ("miso", "pip", "moss")
 ACTIONS = ("assign", "search", "think", "test", "write", "finding", "done")
 # Windows registries can map .js to text/plain, which nosniff then blocks.
-TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
+TYPES = {".webmanifest": "application/manifest+json", ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
          ".woff2": "font/woff2", ".json": "application/json"}
 
 try:
@@ -137,7 +139,7 @@ def cli_events():
             continue
         if row.get("to") and row["to"] not in AGENTS:
             continue
-        events.append({k: row[k] for k in ("at", "agent", "action", "text", "to", "why", "model")
+        events.append({k: row[k] for k in ("at", "agent", "action", "text", "detail", "to", "why", "model")
                        if isinstance(row.get(k), str)})
     return events
 
@@ -182,6 +184,8 @@ class Tailnet:
             raise ValueError("Tailscale address changed. Restart the viewer.")
         self.address = address
         dns = me.get("DNSName", "").lower().rstrip(".")
+        self.dns = dns
+        self.login = (state.get("User") or {}).get(str(me["UserID"]), {}).get("LoginName")
         self.hosts = {h for h in (address, dns, dns.split(".")[0]) if h}
         self.clients = {address}
         for peer in (state.get("Peer") or {}).values():
@@ -265,11 +269,12 @@ def export_replay(demo):
         return f"data:{mime};base64,{data}"
 
     css = read("lab.css")
-    for family in ("jersey", "nunito", "patrick"):
+    for family in ("nunito",):
         css = css.replace(f"{family}.woff2", embed(f"{family}.woff2", "font/woff2"))
         css += "\n/* " + read(f"{family}-OFL.txt") + " */"
     html = read("index.html").replace("flask.svg", embed("flask.svg", "image/svg+xml"))
     html = html.replace('<link rel="stylesheet" href="lab.css">', f"<style>{css}</style>")
+    html = re.sub(r'  <link rel="(?:manifest|apple-touch-icon|icon)"[^>]+>', '', html)
     scripts = []
     if not demo:
         events = json.loads(snapshot(None)[1])
@@ -277,7 +282,7 @@ def export_replay(demo):
             raise SystemExit("No events yet. Start with goal or use export --demo.")
         data = json.dumps(events).replace("<", "\\u003c")
         scripts.append(f'<script id="recording" type="application/json">{data}</script>')
-    for name in ("models.js", "sprites.js", "sketch.js", "room.js", "rooms.js", "lab.js"):
+    for name in ("models.js", "sketch.js", "rooms.js", "lab.js"):
         html = html.replace(f'<script defer src="{name}"></script>', "")
         scripts.append("<script>" + read(name) + "</script>")
     sys.stdout.reconfigure(encoding="utf-8")
@@ -303,6 +308,7 @@ def main():
             command.add_argument("--to", choices=AGENTS, help="recipient for assign")
         command.add_argument("text")
         command.add_argument("--why", help="short public explanation")
+        command.add_argument("--detail", help="the full version for the activity log: what exactly, why, and what you found")
     args = parser.parse_args()
     if LOG.is_relative_to(ROOT):
         parser.error("Choose a POCKET_LAB_LOG outside the lab directory.")
@@ -342,6 +348,8 @@ def main():
             parser.error("--to is for assign.")
     if args.why:
         event["why"] = args.why.strip()
+    if args.detail:
+        event["detail"] = " ".join(args.detail.split())[:1000]
     record(event)
 
 
