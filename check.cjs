@@ -36,13 +36,13 @@ async function check() {
     const waitFor = (msg) => page.locator('#message').filter({ hasText: msg }).waitFor({ state: 'attached' });
     await page.goto(url + '&compact');
     await waitFor('Waiting');
-    assert.equal(await page.locator('.sketch #scene').count(), 1, 'Stick robots should be the default');
+    assert.equal(await page.locator('#scene').count(), 1, 'Stick robots should be the default');
     await click('#menuButton');
-    await click('[data-theme=pixel]');
+    assert.equal(await page.locator('[data-theme]').count(), 0);
     await click('#close');
     await page.reload();
     await waitFor('Waiting');
-    assert.equal(await page.locator('#scene').getAttribute('width'), '320', 'Keep an explicit Pixel art choice');
+    assert.equal(await page.locator('#scene').getAttribute('width'), '960', 'Keep the doodle renderer');
     cli('goal', 'Compare samples');
     cli('miso', 'assign', 'Check the tables', '--to', 'pip');
     cli('pip', 'search', 'Reading tables.', '--why', 'Look for missing values.');
@@ -85,7 +85,6 @@ async function check() {
     await click('#play');
     const before = await text('#step');
     await click('#menuButton');
-    await click('[data-theme=sketch]');
     await click('#previewButton');
     assert.equal(await page.locator('.modelPreview canvas').count(), 3);
     await click('#back');
@@ -99,7 +98,7 @@ async function check() {
     assert.equal(await text('#mode'), 'Paused');
     await page.reload();
     await waitFor('Sequence preview.');
-    assert.equal(await page.locator('.sketch #scene').getAttribute('width'), '960');
+    assert.equal(await page.locator('#scene').getAttribute('width'), '960');
     cli('miso', 'done', 'Finished checking.');
     const saved = path.join(temp, 'recording.html');
     fs.writeFileSync(saved, cli('export'));
@@ -116,7 +115,6 @@ async function check() {
     await click('#prev');
     await waitFor('Sequence preview.');
     await click('#menuButton');
-    await click('[data-theme=sketch]');
     await click('#close');
     assert.deepEqual(await page.locator('.pet small').allTextContents(), modelNames);
     assert.equal(await text('#doing'), 'Evo 2 · DNA analysis');
@@ -138,7 +136,7 @@ async function check() {
       canvas.height = 96;
       const ctx = canvas.getContext('2d', { willReadFrequently: true });
       const states = Object.keys(actions);
-      for (const drawActor of [drawRobot, drawSketchRobot])
+      const drawActor = drawSketchRobot;
         for (const [kind, [name]] of robots.entries()) {
           for (const state of states) {
             ctx.clearRect(0, 0, 96, 96);
@@ -216,17 +214,8 @@ async function check() {
     await page.evaluate((data) => window.loadRooms(data), snapshot);
     assert.equal(await page.locator('.tile').count(), 6);
     assert.equal(await page.locator('.tile.active').count(), 4);
-    const tileWidths = [];
-    for (const theme of ['pixel', 'sketch']) {
-      await click('#menuButton');
-      await click('[data-theme=' + theme + ']');
-      await click('#close');
-      tileWidths.push(Number(await page.locator('.tile canvas').first().getAttribute('width')));
-    }
-    // Each theme's title font changes the tile shape slightly, and the crop follows it.
-    assert(Math.abs(tileWidths[1] / tileWidths[0] - 2) < 0.1, 'Stick robot tiles draw at twice the pixel scale');
     assert(await page.locator('.tile span').first().isVisible(), 'Show update text on tiles');
-    console.log('Themes, model labels, supervisor cues, CLI metadata and mosaic rendering passed');
+    console.log('Doodles, model labels, supervisor cues, CLI metadata and mosaic rendering passed');
     await page.evaluate(() => document.fonts.ready);
     assert(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight));
     await click('[aria-label="Close Demo"]');
@@ -286,11 +275,11 @@ async function check() {
     await page.evaluate(() =>
       window.loadSession(JSON.stringify({ agent: 'miso', action: 'goal', text: 'CLI run' })),
     );
-    assert.equal(await text('.teamTile b'), 'Pocket Lab');
+    assert.equal(await text('.teamTile b'), 'Longevidence Lab');
     await click('#menuButton');
     await click('#reopenRooms');
     await click('[aria-label="Reopen Demo"]');
-    assert.deepEqual(await page.locator('.teamTile b').allTextContents(), ['Pocket Lab', 'Demo']);
+    assert.deepEqual(await page.locator('.teamTile b').allTextContents(), ['Longevidence Lab', 'Demo']);
     // The exported feed must never include raw supervisor records. Open it
     // through two browser sessions, then pause one and interrupt the other.
     const host = new URL(url).origin;

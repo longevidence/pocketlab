@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Floating Pocket Lab window for Linux and Windows, matching the Mac app.
+"""Floating Longevidence Lab window for Linux and Windows, matching the Mac app.
 
     python3 -m pip install pywebview
     python3 pocketlab_app.py
@@ -143,7 +143,7 @@ class App:
         self.server.shutdown()
 
     def title(self):
-        return "Pocket Lab · " + self.display_host() if self.remote else "Pocket Lab"
+        return "Longevidence Lab · " + self.display_host() if self.remote else "Longevidence Lab"
 
     def url(self):
         return f"http://127.0.0.1:{self.server.server_port}/?v={self.generation}"
@@ -211,7 +211,7 @@ class App:
                         self.update()
                         self.check_rooms()
                 except JavascriptException as error:
-                    print("Pocket Lab:", error, file=sys.stderr)
+                    print("Longevidence Lab:", error, file=sys.stderr)
                 time.sleep(2.5 if feed else 1)
 
     def call(self, function, value):

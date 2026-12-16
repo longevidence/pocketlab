@@ -15,7 +15,7 @@ Open `index.html` in a browser. The demo runs offline with local fonts, sprites 
 
 ## Themes and model runs
 
-Open **Menu** to switch between **Stick robots** (the default) and **Pixel art**. **Menu → Model previews** animates three example stations. The app remembers your theme on this device.
+**Menu → Model previews** animates three example stations. On localhost or HTTPS, use the browser’s install action to open Longevidence Lab as a standalone app. The demo works offline. Research rooms and quota settings require a connection.
 
 Click **×** on a room or its tile to close it. Go to **Menu → Reopen rooms** to bring it back. Closing a room only hides it for this viewer. The agent keeps working and its latest updates are available when you reopen it. Demo and the live Pocket Lab room have separate controls.
 

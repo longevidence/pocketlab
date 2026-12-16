@@ -1,0 +1,16 @@
+{
+  "name": "Longevidence Lab",
+  "short_name": "Longevidence Lab",
+  "description": "Follow your research team, replay experiments and celebrate submissions.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9f9f5",
+  "theme_color": "#f9f9f5",
+  "icons": [
+    {"src":"lab-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"lab-512.png","sizes":"512x512","type":"image/png"},
+    {"src":"lab-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

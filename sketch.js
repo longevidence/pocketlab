@@ -1,3 +1,12 @@
+const robots = [
+  // Name, enamel, shadow, highlight, LED colour.
+  ['Miso', '#ffbc40', '#e67736', '#ffe899', '#66ffdd'],
+  ['Pip', '#c398ff', '#8757c1', '#f4d8ff', '#ffbcea'],
+  ['Moss', '#52d9b6', '#228883', '#a8ffcb', '#caff6c'],
+  ['Dot', '#ff8291', '#c44263', '#ffd6bd', '#ffdd83'],
+  ['Bolt', '#67b6ff', '#4262b7', '#b6f4ff', '#9cffff'],
+];
+
 // Ink on paper. Keep the 320 × 192 stage coordinates, but rasterise strokes
 // at display resolution. Three seeded variations give moving parts a soft wobble.
 function pen(c, frame = 0) {
@@ -95,7 +104,9 @@ function drawSketchRobot(c, kind, x, y, t, action, flip = false) {
   const lean = walk ? 3 : action === 'write' ? 2 : action === 'think' ? -1.6 : -Math.sign(offset) * 2.1;
   const neck = -23 - lift + wave(3, 0.6);
   const hip = -10 - lift;
-  const shoulder = neck + 3;
+  const tilt = Math.atan2(lean, 12);
+  const chestTop = -9.6, chestHalf = 4.4;
+  box(lean - 1.4, neck - 0.6, 2.8, hip - 6 - neck, glass, ink, 0.9);
   // Every few seconds a working robot glances up from its task.
   const glance = !walk && time % 7.3 > 6.4;
   for (const side of [-1, 1]) {
@@ -108,13 +119,12 @@ function drawSketchRobot(c, kind, x, y, t, action, flip = false) {
   }
   c.save();
   c.translate(0, hip + 0.5);
-  c.rotate(Math.atan2(lean, 12));
-  box(-4.4, -12.2 + 2.6, 8.8, 11.6, white, ink, 1.3);
+  c.rotate(tilt);
+  box(-chestHalf, chestTop, chestHalf * 2, 11.6, white, ink, 1.3);
   box(-2.7, -7.4, 5.4, 4, enamel + '70', ink, 0.85);
   dot(1.1, -5.4, 0.75, time % 1.6 < 1 ? rose : white, ink, 0.6);
   line(-1.6, -2.2, 1.6, -2.2, ink, 0.7);
   c.restore();
-  box(lean - 1.4, neck - 0.6, 2.8, 3.4, glass, ink, 0.9);
   c.save();
   c.translate(lean, neck);
   c.rotate(
@@ -165,10 +175,14 @@ function drawSketchRobot(c, kind, x, y, t, action, flip = false) {
 
   // Jointed arms end in two-fingered grippers.
   function arm(s, u, v) {
-    const elbow = model && v < -18 ? 12 : (u + lean) / 2 + 2 * s;
-    const h = Math.max(shoulder + 2, (shoulder + v) / 2 + 1.7);
-    tube([lean * 0.8, shoulder, elbow, h, u, v], 2.9);
-    dot(lean * 0.8, shoulder, 1, white, ink, 0.8);
+    // Bolt each shoulder to its own edge of the rotating chest.
+    const sx = s * chestHalf, sy = chestTop + 1.8;
+    const x = sx * Math.cos(tilt) - sy * Math.sin(tilt);
+    const y = hip + 0.5 + sx * Math.sin(tilt) + sy * Math.cos(tilt);
+    const elbow = model && v < -18 ? 12 : (u + x) / 2 + s * (action === 'think' && s > 0 ? 5 : 1.4);
+    const h = cheer ? y - 2 + wave(8, 1) : Math.max(y + 1.4, (y + v) / 2 + 1.5);
+    tube([x, y, elbow, h, u, v], 2.9);
+    dot(x, y, 1.25, white, ink, 0.9);
     dot(elbow, h, 0.85, white, ink, 0.75);
     const a = Math.atan2(v - h, u - elbow);
     for (const f of [-0.75, 0.75]) line(u, v, u + 2.3 * Math.cos(a + f), v + 2.3 * Math.sin(a + f), ink, 1.1);
@@ -208,7 +222,7 @@ function drawSketchRobot(c, kind, x, y, t, action, flip = false) {
     arm(1, u + 6, h - 6);
   } else if (action === 'think') {
     rest();
-    arm(1, 2 + wave(4, 1.4), -22);
+    arm(1, 4.5 + wave(4, 0.8), -21);
     dot(12, -34, 1, white);
     dot(15, -37, 1.5, white);
     oval(15, -47, 10, 8, white);
@@ -246,7 +260,7 @@ function drawSketchRobot(c, kind, x, y, t, action, flip = false) {
     arm(-1, 11 + (step % 4), tap ? -14 : -17);
   } else if (cheer) {
     for (const s of [-1, 1]) {
-      arm(s, s * 16, -22 - lift + wave(8, 3));
+      arm(s, s * 16, -25 - lift + wave(8, 2));
       for (let i = 0; i < 3; i++)
         line(s * 17, -28 - i * 3 - lift, s * (19 + (step % 3)), -28 - i * 4 - lift, ink, 1.2);
     }
