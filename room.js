@@ -274,8 +274,6 @@ function makeRoom(canvas, resident) {
   oval(107, 33, 8, 8, ink);
   oval(107, 33, 7, 7, oak);
   oval(107, 33, 6, 6, white);
-  r(107, 28, 1, 6, ink);
-  line(107, 33, 110, 35, ink);
   for (const x of [3, 286]) {
     box(x, 24, 31, 66, oak);
     box(x + 2, 26, 27, 62, '#794859');
@@ -349,6 +347,14 @@ function makeRoom(canvas, resident) {
   return function paint(t, bots, mail) {
     c.drawImage(bg, 0, 0);
     const working = (action) => bots.some((bot) => bot.action === action);
+    // The clock keeps time and the bench lamp blinks while anyone works.
+    for (const [len, turn] of [
+      [5, t * 0.6],
+      [3, t * 0.05 + 2],
+    ])
+      line(107, 33, 107 + Math.round(len * Math.sin(turn)), 33 - Math.round(len * Math.cos(turn)), ink);
+    if (bots.some((bot) => !['idle', 'done', 'walk'].includes(bot.action)) && t % 1.2 < 0.6)
+      r(57, 67, 4, 1, '#9df5ab');
     if (working('search')) {
       for (let i = 0; i < 4; i++)
         r(44, 55 + i * 2, 4 + Math.floor((i * 4 + 5 * t) % 11), 1, i % 2 ? blue : '#9df5ab');

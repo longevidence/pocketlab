@@ -137,14 +137,52 @@ const accents = {
   write: '<path fill="#ffac59" d="M3 11h2V9h2V7h2V5h2v2H9v2H7v2H5v2H3z"/>',
   assign: '<path fill="#ffc586" d="M1 5h14v7H1z"/><path fill="none" stroke="currentColor" d="M1 4l7 5 7-5"/>',
 };
+// The same icons inked by hand on a 24×24 page for the Stick robots theme.
+const doodles = {
+  rooms:
+    '<path d="M3.4 3.6q3.8-.4 7 .2l-.2 6.6q-3.4.3-6.9-.1zM13.6 3.4q3.6-.2 7 .3l-.3 6.5q-3.3.4-6.8 0zM3.6 13.6q3.5-.3 6.8.1l.1 6.8q-3.6.2-7-.2zM13.5 13.8q3.6-.4 7 0l-.1 6.6q-3.5.4-6.9-.1z" fill="#c8f0dc"/>',
+  reopen: '<path d="M19.6 12.4A7.6 7.6 0 1 1 16.8 6.3"/><path d="M13.2 6.6l3.8-.4.2-3.9"/>',
+  computer:
+    '<path d="M3 4.2q9-.6 18 .1l-.2 11.2q-8.8.5-17.6 0z" fill="#d6eef7"/><path d="M12 15.6v3.6M7.6 20.2q4.4-.6 8.8 0"/><path d="M6.4 8l2.6 2-2.6 2M10.6 12.4h3" stroke-width="1.5"/>',
+  pin: '<path d="M8.4 3.4q3.8-.6 7.4.2l-1 5.6 3 3.4q-5.6 1-11.8 0l3-3.4z" fill="#f4b3a8"/><path d="M12 12.8l-.2 8.6"/>',
+  cli: '<path d="M4.4 7.2l5 4.6-5 4.8M12 17.4q3.8-.5 7.6 0"/>',
+  arrow: '<path d="M5.4 18.6L18 6M9 5.6q4.8-.4 9.4.2.4 4.6.2 9.2"/>',
+  next: '<path d="M4.6 4.8l10 7.2-10 7.4z" fill="#c8f0dc"/><path d="M19 4.6q.4 7.4 0 14.8"/>',
+  prev: '<path d="M19.4 4.8l-10 7.2 10 7.4z" fill="#c8f0dc"/><path d="M5 4.6q-.4 7.4 0 14.8"/>',
+  pause: '<path d="M7.6 4.4q-.4 7.6 0 15.2M16.4 4.6q.4 7.4 0 15" stroke-width="3.4"/>',
+  play: '<path d="M6.4 3.8q8 3.6 13.6 8.2Q14 16.8 6.6 20.4q-.8-8.4-.2-16.6z" fill="#c8f0dc"/>',
+  expand: '<path d="M3.6 9V3.8h5.2M15.2 3.6h5.2v5.2M20.4 15v5.4h-5.2M8.8 20.4H3.6v-5.2"/>',
+  log: '<path d="M4.2 5.6h.4M4.2 12h.4M4.2 18.4h.4" stroke-width="3"/><path d="M8.6 5.8q5.8-.5 11.4 0M8.6 12q5.4-.4 11.2.1M8.6 18.4q4.6-.4 9 0"/>',
+  mute: '<path d="M2.8 9.2h3.8L11.4 5q.4 7 0 14l-4.8-4.2H2.8z" fill="#fffefa"/><path d="M15 9.4l5.2 5.2M20.2 9.4L15 14.6"/>',
+  sound:
+    '<path d="M2.8 9.2h3.8L11.4 5q.4 7 0 14l-4.8-4.2H2.8z" fill="#fffefa"/><path d="M14.6 9q1.8 3-.1 6M17.4 6.4q3.8 5.6 0 11.2"/>',
+  heart: '<path d="M12 20.2Q3.2 14.6 3.4 8.6q.4-4.6 4.6-4.8 2.8 0 4 3 1.4-3.2 4.2-3 4.2.4 4.4 4.8.2 6-8.6 11.6z" fill="#f4a89c"/>',
+  board:
+    '<path d="M4.8 4.6q7.2-.6 14.4 0l-.2 16.2q-7 .5-14 0z" fill="#fff5ce"/><path d="M9 3.4q3-.5 6 0l-.2 2.8q-2.8.3-5.6 0z" fill="#c8f0dc"/><path d="M8 10.4q4-.4 8 0M8 13.6q4-.3 8 .1M8 16.8q2.6-.3 5 0" stroke-width="1.4"/>',
+  check:
+    '<path d="M4 4.4q8-.8 15.8.2.6 7.6-.2 15.2-7.8.6-15.6-.2-.6-7.6 0-15.2z" fill="#c8f0dc"/><path d="M7.4 12.4l3.2 3.4 6.2-7.6" stroke-width="2.2"/>',
+  search:
+    '<path d="M10.2 3.8a6.4 6.4 0 1 1-.1 0z" fill="#d6eef7"/><path d="M15 15.2l5.6 5.4" stroke-width="3"/><path d="M7.2 8.6q.8-1.8 2.8-2" stroke-width="1.4"/>',
+  test: '<path d="M5.6 15.4h12.8l1.4 3q.4 2-1.4 2.2H5.8q-2-.2-1.6-2.2z" fill="#9ee0c0" stroke="none"/><path d="M8.8 3.4q3.2-.4 6.4 0M10 3.6v6L4.4 18.6q-.8 2 1.4 2.2h12.6q2.2-.2 1.4-2.2L14 9.6V3.6"/><path d="M11 12.6h.2M13.4 16.6h.2" stroke-width="2"/>',
+  think:
+    '<path d="M12 2.8q-6.2.2-6.4 6 .1 3.4 2.9 5.4.6.7.7 2.6h5.6q.1-1.9.8-2.6 2.8-2 2.8-5.4-.2-5.8-6.4-6z" fill="#ffe79d"/><path d="M9.4 19.4q2.6-.4 5.4 0M10.2 21.8h3.8M10.4 12.4l1.6-2.2 1.6 2.2" stroke-width="1.5"/>',
+  write:
+    '<path d="M4.4 19.6l1-4.6L16.2 4.2q1.6-1.4 3.1.1 1.4 1.5 0 3.1L8.6 18.4z" fill="#ffd3a1"/><path d="M5.4 15l3.2 3.4M14.4 6l3.4 3.4" stroke-width="1.5"/>',
+  assign:
+    '<path d="M3 6.2q9-.6 18 .1l-.3 11.8q-8.7.5-17.5 0z" fill="#ffe0b8"/><path d="M3.4 6.8l8.6 6.6 8.6-6.7"/>',
+  close: '<path d="M5.4 5.2l13.2 13.6M18.6 5.4L5.2 18.6"/>',
+  idle: '<path d="M5 12.6h.2M12 12h.2M19 12.4h.2" stroke-width="3.6"/>',
+};
 function icon(key) {
   if (modelStations[key]) key = 'test';
   key = { goal: 'board', finding: 'check', done: 'check' }[key] || key;
   return (
-    '<svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor"><path d="' +
+    '<svg class="pixelIcon" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges" fill="currentColor"><path d="' +
     icons[key] +
     '"/>' +
     (accents[key] || '') +
+    '</svg><svg class="inkIcon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+    doodles[key] +
     '</svg>'
   );
 }
@@ -468,16 +506,21 @@ function castFor(history, occupants, inactive = false) {
 }
 function draw(dt) {
   for (const [i, p] of bots.entries()) {
+    // Now and then a working robot steps back from its bench to check
+    // something on its tablet, then returns. The offsets stagger the team.
+    const errand =
+      playing && !reduced && !['idle', 'done'].includes(p.pose) && (clock + 8 + p.kind * 5.3) % 19 < 2.4;
+    const ty = p.ty - (errand ? 12 : 0);
     const dx = p.tx - p.x,
-      dy = p.ty - p.y,
+      dy = ty - p.y,
       d = Math.hypot(dx, dy);
     const step = Math.min(d, dt * 82);
     if (d) {
       p.x = Math.round(p.x + (dx / d) * step);
       p.y = Math.round(p.y + (dy / d) * step);
     }
-    const walking = p.x !== p.tx || p.y !== p.ty;
-    p.action = walking ? 'walk' : p.pose;
+    const walking = p.x !== p.tx || p.y !== ty;
+    p.action = walking ? 'walk' : errand ? 'idle' : p.pose;
     p.flip = walking && dx < 0;
     const tag = tags[i];
     if (tag.lastElementChild) tag.lastElementChild.hidden = walking;
@@ -537,7 +580,23 @@ $('expand').onclick = async () => {
 };
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') $('player').classList.remove('large');
+  // The Mac menu bar owns these shortcuts. The Linux and Windows app has no menu bar.
+  const shortcut = window.pocketShortcuts && e.ctrlKey && !e.altKey && !e.shiftKey && shortcuts[e.key.toLowerCase()];
+  if (shortcut) {
+    e.preventDefault();
+    shortcut();
+  }
 });
+const shortcuts = {
+  t: () => showMenu(),
+  1: () => {
+    dialog.close();
+    showRooms();
+  },
+  r: () => showClosedRooms(),
+  k: () => showComputer(),
+  p: () => tellHost({ action: 'pin' }),
+};
 function openDialog(title) {
   $('detail').replaceChildren();
   $('modalTitle').textContent = title;
@@ -606,9 +665,9 @@ function showMenu() {
   $('connect').onclick = showAgentSetup;
   $('computer').hidden = $('pin').hidden = !window.pocketDesktop;
   if (window.pocketDesktop) {
-    $('computer').querySelector('small').textContent = window.pocketRemote || 'This Mac';
+    $('computer').querySelector('small').textContent = window.pocketRemote || thisComputer;
     $('computer').onclick = showComputer;
-    $('pin').onclick = () => window.webkit.messageHandlers.lab.postMessage({ action: 'pin' });
+    $('pin').onclick = () => tellHost({ action: 'pin' });
     updatePin(window.pocketPinned);
   }
 }
@@ -618,11 +677,16 @@ function updatePin(pinned) {
   $('pin').setAttribute('aria-pressed', String(pinned));
   $('pin').querySelector('small').textContent = pinned ? 'On' : 'Off';
 }
+// The Mac app listens through WebKit. The Linux and Windows app uses pywebview.
+const tellHost = (message) =>
+  window.pywebview ? window.pywebview.api.post(message) : window.webkit.messageHandlers.lab.postMessage(message);
+const thisComputer = window.pocketLocalName || 'This Mac';
 function showComputer() {
   openDialog('Computer');
   $('detail').append($('computerSetup').content.cloneNode(true));
   $('host').value = window.pocketRemote;
-  const connect = (host) => window.webkit.messageHandlers.lab.postMessage({ action: 'computer', host });
+  $('local').textContent = 'Use ' + thisComputer.replace('This', 'this');
+  const connect = (host) => tellHost({ action: 'computer', host });
   $('computerForm').onsubmit = (e) => {
     e.preventDefault();
     if ($('host').value.trim()) connect($('host').value.trim());
@@ -683,7 +747,7 @@ function showAgentSetup() {
   openDialog('Connect your agent');
   $('detail').append($('setup').content.cloneNode(true));
   if (compact) $('detail').append(document.querySelector('header a.join').cloneNode(true));
-  if (location.protocol === 'file:') $('demoLink').remove();
+  if (location.protocol === 'file:' || window.pocketDesktop) $('demoLink').remove();
   if (remote) {
     $('detail').querySelector('p').textContent =
       'This viewer follows ' +
@@ -757,8 +821,20 @@ async function sync() {
 // Diff by room so a neighbour's activity never moves a paused timeline.
 let lastFeed;
 window.receiveFeed = (snapshot) => {
-  const { rooms: incoming, events: cli } = snapshot;
+  const { rooms: incoming, sandbox } = snapshot;
+  // A Docker viewer supplies its own room list. Older app versions receive
+  // a copy of the first worker in events, so avoid displaying it twice.
+  const cli = sandbox ? [] : snapshot.events;
   if (!incoming || !Array.isArray(cli)) throw new Error('Invalid Pocket Lab feed');
+  if (Array.isArray(sandbox)) {
+    closedRooms.add('demo');
+    for (const [id, title] of sandbox) {
+      if (!/^(codex|agy|claude|opencode)(-\d+)?$/.test(id) || jobs[id]) continue;
+      const index = roomOrder.indexOf('home');
+      jobs[id] = [title, 'Waiting for a task.', index % robots.length, 'sandbox'];
+      roomOrder.splice(index, 0, id);
+    }
+  }
   const changes = {};
   for (const id of Object.keys(jobs)) {
     const current = incoming[id],
@@ -773,7 +849,7 @@ window.receiveFeed = (snapshot) => {
     if (cli.length || !Object.keys(incoming).length || lastFeed?.events.length) updateHome(cli);
   }
   if (Object.keys(changes).length) window.loadRooms(changes);
-  lastFeed = snapshot;
+  lastFeed = { rooms: incoming, events: cli };
 };
 window.connectionStatus = (status) => {
   $('connection').textContent = status;
@@ -783,7 +859,7 @@ window.connectionStatus = (status) => {
 async function syncRooms() {
   try {
     if (document.hidden) return;
-    const response = await fetch('/feed', {
+    const response = await fetch('feed', {
       headers: tag ? { 'If-None-Match': tag } : {},
       signal: AbortSignal.timeout(6000),
     });
@@ -873,6 +949,8 @@ function showRooms() {
   document.documentElement.classList.add('overview');
   const available = roomOrder.filter((id) => rooms[id]);
   const open = available.filter((id) => !closedRooms.has(id));
+  // A mosaic of one is just a detour. Open the room itself.
+  if (open.length === 1) return selectRoom(open[0]);
   $('mosaic').hidden = !open.length;
   $('noRooms').hidden = !!open.length;
   $('roomTitle').textContent = 'Research rooms';

@@ -1153,6 +1153,10 @@ pre {
 .sketch canvas {
   image-rendering: auto;
 }
+.sketch svg.pixelIcon,
+:root:not(.sketch) svg.inkIcon {
+  display: none;
+}
 .sketch :is(h1, h2, .pet, #speed, #roomTitle, .tile b, .modelPreview strong) {
   font-family: Patrick, sans-serif;
   letter-spacing: 0;

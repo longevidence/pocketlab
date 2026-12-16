@@ -357,6 +357,13 @@ function drawRobot(c, kind, x, y, t, action, flip = false) {
     line(11, mailY + 1, 18, mailY + 6, dark);
     line(18, mailY + 6, 25, mailY + 1, dark);
     r(17, mailY + 5, 3, 3, pink);
+  } else if (action === 'idle') {
+    // Standing by still means tinkering: tap through a tablet.
+    caseAt(8, -25, 12, 15, chrome, white);
+    r(10, -23, 8, 9, screen);
+    for (let i = 0; i < 3; i++) r(11, -22 + i * 3, 2 + ((Math.floor(frame / 2) + i * 2) % 5), 1, i ? white : led);
+    arm(1, 12, -11);
+    arm(-1, 11 + (frame % 4), frame % 6 < 3 ? -16 : -19);
   } else if (cheering) {
     for (const side of [-1, 1]) {
       arm(side, 16 * side, -23 + wave(8, 3));

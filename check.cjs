@@ -249,11 +249,14 @@ async function check() {
     await page.locator('.tile').first().click();
     await waitFor('Reading updates while closed.');
     await click('#allRooms');
-    for (let i = 0; i < 5; i++) await page.locator('.roomCard .closeRoom').first().click();
+    for (let i = 0; i < 4; i++) await page.locator('.roomCard .closeRoom').first().click();
+    assert(await page.locator('#mosaic').isHidden(), 'Open the last room directly');
+    assert.equal(await text('#roomTitle'), 'BioASQ PQASD');
+    await click('#closeRoom');
     assert(await page.locator('#noRooms').isVisible());
     await click('#restoreRooms');
     await click('[aria-label="Reopen Demo"]');
-    assert.equal(await text('.tile b'), 'Demo');
+    assert.equal(await text('#roomTitle'), 'Demo');
     for (const id of jobs) {
       await click('#menuButton');
       await click('#reopenRooms');
@@ -331,6 +334,23 @@ async function check() {
     await page.locator('#mode').filter({ hasText: 'offline' }).waitFor();
     await mirror.close();
     console.log('Read-only multi-room feed, separate viewers, reconnect and stale heartbeat passed');
+    const native = await browser.newPage();
+    await native.addInitScript(() => {
+      window.pocketDesktop = true;
+      window.pocketRemote = 'greenhorn';
+    });
+    await native.goto(pathToFileURL(path.join(__dirname, 'index.html')).href);
+    const worker = { phase: 'running', log: JSON.stringify({ action: 'goal', text: 'Verify the workbook' }) };
+    await native.evaluate((room) => window.receiveFeed({
+      sandbox: [['codex', 'Codex'], ['codex-2', 'Codex 2']],
+      rooms: { codex: room, 'codex-2': { phase: 'waiting', log: '' } },
+      events: [{ agent: 'miso', action: 'goal', text: 'Legacy timeline' }],
+    }), worker);
+    assert.deepEqual(await native.locator('.tile b').allTextContents(), ['Codex', 'Codex 2']);
+    await native.locator('.tile').first().click();
+    assert.equal(await native.locator('#message').textContent(), 'Verify the workbook');
+    await native.close();
+    console.log('Docker workers each appear once on the remote Mac viewer');
     assert.deepEqual(errors, []);
     console.log('Mosaic, room switching, phase indicators and demo controls passed');
   } finally {
