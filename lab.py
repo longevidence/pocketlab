@@ -10,13 +10,14 @@ Set POCKET_LAB_LOG in all terminals to use a separate JSONL file for a run.
 """
 import argparse
 import base64
+from contextlib import contextmanager
 from datetime import datetime, timezone
-import fcntl
 import hashlib
 import ipaddress
 import re
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -31,13 +32,39 @@ ASSETS = {"index.html", "lab.css", "lab.js", "models.js", "sprites.js", "sketch.
           "jersey.woff2", "nunito.woff2", "patrick.woff2", "flask.svg"}
 AGENTS = ("miso", "pip", "moss")
 ACTIONS = ("assign", "search", "think", "test", "write", "finding", "done")
+# Windows registries can map .js to text/plain, which nosniff then blocks.
+TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml",
+         ".woff2": "font/woff2", ".json": "application/json"}
+
+try:
+    import fcntl
+except ImportError:
+    import msvcrt
+
+    @contextmanager
+    def locked(stream, exclusive):
+        # Windows locks are mandatory, so every process locks one byte past any
+        # real data. Readers and writers take turns without blocking reads.
+        position = stream.tell()
+        stream.seek(2**31 - 2)
+        msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
+        stream.seek(position)
+        try:
+            yield
+        finally:
+            stream.seek(2**31 - 2)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+else:
+    @contextmanager
+    def locked(stream, exclusive):
+        fcntl.flock(stream, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+        yield
 
 
 def record(event):
     LOG.parent.mkdir(parents=True, exist_ok=True)
     fd = os.open(LOG, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600)
-    with os.fdopen(fd, "ab") as stream:
-        fcntl.flock(stream, fcntl.LOCK_EX)
+    with os.fdopen(fd, "ab") as stream, locked(stream, True):
         if event["action"] == "goal":
             stream.truncate(0)
         event["at"] = datetime.now(timezone.utc).isoformat()
@@ -49,8 +76,7 @@ def snapshot(previous):
         stream = LOG.open("rb")
     except FileNotFoundError:
         return '"empty"', None if previous == '"empty"' else b"[]"
-    with stream:
-        fcntl.flock(stream, fcntl.LOCK_SH)
+    with stream, locked(stream, False):
         stat = os.fstat(stream.fileno())
         tag = f'"{stat.st_ino}-{stat.st_mtime_ns}-{stat.st_size}"'
         if tag == previous:
@@ -136,7 +162,8 @@ class Feed:
 class Tailnet:
     """Bind the local Tailscale IP. Refresh same-owner source IPs on demand."""
     def __init__(self):
-        self.cli = shutil.which("tailscale") or "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+        self.cli = (shutil.which("tailscale") or (os.path.expandvars(r"%ProgramFiles%\Tailscale\tailscale.exe")
+                    if os.name == "nt" else "/Applications/Tailscale.app/Contents/MacOS/Tailscale"))
         self.lock = threading.Lock()
         self.refresh()
 
@@ -174,6 +201,8 @@ class Tailnet:
 
 
 class Lab(BaseHTTPRequestHandler):
+    policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
+
     def do_GET(self):
         host = self.headers.get("Host", "").partition(":")[0].lower().rstrip(".")
         network = self.server.network
@@ -196,17 +225,17 @@ class Lab(BaseHTTPRequestHandler):
             content_type = "application/json"
         else:
             name = "index.html" if path == "/" else path.removeprefix("/")
-            if name not in ASSETS or (ROOT / name).is_symlink() or not (ROOT / name).is_file():
+            body = self.asset(name)
+            if body is None:
                 return self.send_error(404)
-            body = (ROOT / name).read_bytes()
-            content_type = mimetypes.guess_type(name)[0] or "application/octet-stream"
+            content_type = TYPES.get(Path(name).suffix) or mimetypes.guess_type(name)[0] or "application/octet-stream"
             tag = None
         self.send_response(304 if body is None else 200)
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cross-Origin-Resource-Policy", "same-origin")
-        self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("Content-Security-Policy", self.policy)
         if tag:
             self.send_header("ETag", tag)
         if body is not None:
@@ -215,6 +244,11 @@ class Lab(BaseHTTPRequestHandler):
         self.end_headers()
         if body is not None:
             self.wfile.write(body)
+
+    def asset(self, name):
+        if name not in ASSETS or (ROOT / name).is_symlink() or not (ROOT / name).is_file():
+            return None
+        return (ROOT / name).read_bytes()
 
     def log_request(self, code="-", size="-"):
         if code not in (200, 304):
@@ -246,6 +280,7 @@ def export_replay(demo):
     for name in ("models.js", "sprites.js", "sketch.js", "room.js", "rooms.js", "lab.js"):
         html = html.replace(f'<script defer src="{name}"></script>', "")
         scripts.append("<script>" + read(name) + "</script>")
+    sys.stdout.reconfigure(encoding="utf-8")
     print(html.replace("</body>", "\n".join(scripts) + "\n</body>"))
 
 

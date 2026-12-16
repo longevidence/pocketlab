@@ -48,7 +48,30 @@ open 'Pocket Lab.app'
 
 Drag the title bar to move the window. Use **Menu → Keep on top** or **⌘P** to pin the window. Each room tile shows the start of its latest update. Resizing the window vertically shows more of it. Click a room to open it. The goal is on a large note beside the scene, with every update listed below it, newest first. Each update has an icon for its type. Click an update to replay the room from that point. **Menu → Research board** shows the findings. The Mac menu bar also offers **View → Theme** (⌘T), **All Rooms** (⌘1) and **Reopen Rooms** (⌘R). Pause and rewind affect only the display. Play jumps back to live updates.
 
+## Floating Linux and Windows app
+
+The same floating window runs on Linux and Windows with Python 3.10+ and [pywebview](https://pywebview.flowrl.com/). Windows uses the built-in WebView2 runtime. Linux uses WebKitGTK (for example `sudo apt install python3-gi gir1.2-webkit2-4.1`) or Qt (`pip install "pywebview[qt]"`).
+
+```sh
+python3 -m pip install pywebview
+python3 pocketlab_app.py
+```
+
+On Windows, use `py` in place of `python3`. The app has the same menu, rooms, remote viewing and **Keep on top** as the Mac app. The shortcuts use Ctrl: **Ctrl+T** opens the menu, **Ctrl+1** shows all rooms, **Ctrl+R** reopens rooms, **Ctrl+K** connects to a computer and **Ctrl+P** pins the window. Settings are stored in `%APPDATA%\Pocket Lab` on Windows and `~/.config/pocketlab` on Linux. The window is served from a loopback-only port on the same computer.
+
+To build a single executable for the current platform, run `python3 -m pip install pyinstaller` and then `python3 build-app.py`. The result is `dist/PocketLab` (`dist\PocketLab.exe` on Windows).
+
 ## Watch from another computer
+
+### Docker research agents
+
+The Longevidence launcher starts the Docker viewer on loopback port 8767 and installs a read-only host gateway. Use `curl -fsSL https://longevidence.org/challenge/go | sh -s -- links` to show the current Tailscale address and private LAN link. The gateway listens on port 8766. LAN links use plain HTTP and contain an access token. Keep them private and prefer Tailscale for untrusted networks. The forwarder reads only the Docker viewer over HTTP. It has no need for the Docker socket, research folders or login files. If Docker is down, the viewer reconnects when it returns.
+
+Connect to the host in Pocket Lab with **⌘K**, or open `http://<tailscale-host>:8766/`. Older Mac clients display one active worker in the Pocket Lab timeline. Current clients and the browser show each agent in its own room.
+
+### Standalone research folders
+
+The standalone server below uses the same remote port. Run only one of the two services at a time.
 
 On the computer doing research, run the following command with Python 3.10+ and Tailscale running.
 
@@ -56,7 +79,7 @@ On the computer doing research, run the following command with Python 3.10+ and 
 python3 lab.py serve --tailscale
 ```
 
-On another device signed into the same Tailscale account, open the printed URL in a browser. On a Mac with Pocket Lab installed, press **⌘K** or choose **Menu → Computer**. Paste the URL or enter the host's Tailscale name or IPv4 address. The app remembers the host, reconnects automatically and offers **Use This Mac** to switch back. To use a custom port, start the server with `--port 9000` and enter `research-mac:9000` in the viewer.
+On another device signed into the same Tailscale account, open the printed URL in a browser. In the Pocket Lab app, press **⌘K** (Ctrl+K on Linux and Windows) or choose **Menu → Computer**. Paste the URL or enter the host's Tailscale name or IPv4 address. The app remembers the host, reconnects automatically and offers **Use this Mac** (**Use this computer** on Linux and Windows) to switch back. To use a custom port, start the server with `--port 9000` and enter `research-mac:9000` in the viewer.
 
 The read-only server binds the host's Tailscale IPv4 address on port 8766. It accepts the local device and untagged peers with the same Tailscale user ID. Tailnet rules must allow that connection. The server refreshes its device list on demand every 30 seconds. Stop a foreground server with Ctrl+C.
 
@@ -76,7 +99,7 @@ Robots search on laptops on the left, think on the rug, post charts at the board
 
 ## Hook up another agent
 
-The first CLI update opens Pocket Lab in place of Demo. You can reopen Demo alongside it from the menu. Miso leads the team. Pip and Moss are slots for subagents. The CLI records their work as it happens. Use Python 3.10+ on macOS, Linux or WSL with the standard library.
+The first CLI update opens Pocket Lab in place of Demo. You can reopen Demo alongside it from the menu. Miso leads the team. Pip and Moss are slots for subagents. The CLI records their work as it happens. Use Python 3.10+ on macOS, Linux or Windows with the standard library.
 
 ```sh
 python3 lab.py goal "Can we reproduce the report?"
@@ -118,7 +141,7 @@ The first file includes every summary and reason from the current CLI run. The d
 ## Development checks
 
 ```sh
-python3 -m unittest test_lab
+python3 -m unittest test_lab test_docker_viewer test_pocketlab_app
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node check.cjs

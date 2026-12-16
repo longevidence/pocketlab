@@ -64,6 +64,11 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         if let icon = NSImage(contentsOf: rootURL.appendingPathComponent("flask.svg")) {
             NSApp.applicationIconImage = icon
         }
+        if let port = UserDefaults.standard.string(forKey: "DockerPort").flatMap(Int.init),
+           (1...65535).contains(port) {
+            remote = "127.0.0.1:\(port)"
+            UserDefaults.standard.set(remote, forKey: "Computer")
+        }
         loadSource()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -83,7 +88,9 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
               host.range(of: #"^[a-zA-Z0-9][a-zA-Z0-9.-]*$"#, options: .regularExpression) != nil,
               (1...65535).contains(url.port ?? 8766) else { return nil }
         url.port = url.port ?? 8766
-        url.path = "/feed"
+        guard url.path.isEmpty || url.path == "/" ||
+                url.path.range(of: #"^/view/[0-9a-f]{32}/?$"#, options: .regularExpression) != nil else { return nil }
+        url.path = (url.path.hasSuffix("/") ? url.path : url.path + "/") + "feed"
         url.query = nil
         url.fragment = nil
         return url.url
@@ -122,6 +129,7 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
                     return
                 }
                 remote = port == 8766 ? host : "\(host):\(port)"
+                if url.path != "/feed" { remote += String(url.path.dropLast(4)) }
             }
             UserDefaults.standard.set(remote, forKey: "Computer")
             loadSource()
@@ -132,11 +140,12 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
     func loadSource() {
         timer?.invalidate()
         polling?.cancel()
-        window.title = remote.isEmpty ? "Pocket Lab" : "Pocket Lab · " + remote
+        let displayHost = String(remote.prefix(while: { $0 != "/" }))
+        window.title = remote.isEmpty ? "Pocket Lab" : "Pocket Lab · " + displayHost
         let controller = view.configuration.userContentController
         controller.removeAllUserScripts()
         // The name is validated by endpoint() and serialized for the JS context.
-        let name = String(decoding: try! JSONEncoder().encode(remote), as: UTF8.self)
+        let name = String(decoding: try! JSONEncoder().encode(displayHost), as: UTF8.self)
         controller.addUserScript(WKUserScript(
             source: "window.pocketDesktop = true; window.pocketPinned = \(window.level == .floating); window.pocketRemote = " + name,
             injectionTime: .atDocumentStart, forMainFrameOnly: true))

@@ -10,3 +10,7 @@ node_modules/
 !index.html
 *.zip
 .omniharness/
+launcher-build/
+build/
+dist/
+*.spec

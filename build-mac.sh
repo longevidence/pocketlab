@@ -1,9 +1,19 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-app="Pocket Lab.app/Contents"
+bundle=${POCKET_LAB_BUNDLE:-"Pocket Lab.app"}
+app="$bundle/Contents"
 mkdir -p "$app/MacOS" "$app/Resources/lab"
-swiftc -parse-as-library -O PocketLab.swift -o "$app/MacOS/PocketLab"
+if [ "${UNIVERSAL:-0}" = 1 ]; then
+  for cpu in arm64 x86_64; do
+    swiftc -parse-as-library -O -target "$cpu-apple-macos13.0" PocketLab.swift -o "$app/MacOS/$cpu"
+  done
+  lipo -create "$app/MacOS/arm64" "$app/MacOS/x86_64" -output "$app/MacOS/PocketLab"
+  unlink "$app/MacOS/arm64"
+  unlink "$app/MacOS/x86_64"
+else
+  swiftc -parse-as-library -O PocketLab.swift -o "$app/MacOS/PocketLab"
+fi
 cp index.html lab.css lab.js models.js sprites.js sketch.js room.js rooms.js flask.svg *.woff2 *-OFL.txt lab.py "$app/Resources/lab/"
 cat > "$app/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -17,4 +27,8 @@ cat > "$app/Info.plist" <<'PLIST'
   <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-codesign --force --sign - "Pocket Lab.app"
+if [ "${UNIVERSAL:-0}" = 1 ]; then
+  plutil -replace CFBundleIdentifier -string org.longevidence.pocketlab.launcher "$app/Info.plist"
+  plutil -insert LSMinimumSystemVersion -string 13.0 "$app/Info.plist"
+fi
+codesign --force --sign - "$bundle"
