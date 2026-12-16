@@ -1,4 +1,4 @@
-"""Read-only gateway from private LAN links and same-owner Tailscale devices to Pocket Lab."""
+"""LAN viewing and same-owner quota and worker controls through the gateway from private LAN links and same-owner Tailscale devices to Pocket Lab."""
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -61,16 +61,46 @@ class LAN:
 
 
 class DockerViewer(BaseHTTPRequestHandler):
+    def do_POST(self):
+        self.proxy(True)
+
     def do_GET(self):
+        self.proxy(False)
+
+    def proxy(self, write):
         host = self.headers.get("Host", "").partition(":")[0].lower().rstrip(".")
-        if not self.server.network.allows(self.client_address[0], host):
+        secure = getattr(self.server, "https_port", None)
+        network = self.server.network
+        if secure:
+            # Only the loopback Tailscale Serve listener trusts its verified identity header.
+            if (self.client_address[0] != "127.0.0.1" or not network.allows(network.address, host)
+                    or self.headers.get("Host", "") != f"{network.dns}:{secure}"
+                    or not network.login or self.headers.get_all("Tailscale-User-Login") != [network.login]):
+                return self.send_error(403)
+        elif not network.allows(self.client_address[0], host):
             return self.send_error(403)
         prefix = getattr(self.server.network, "prefix", "")
         if prefix and not secrets.compare_digest(self.path[:len(prefix)].encode(), prefix.encode()):
             return self.send_error(403)
         target = self.path[len(prefix):]
         path = target.partition("?")[0]
-        if path not in ("/", "/feed", "/sandbox.js") and path not in {"/" + name for name in ASSETS}:
+        # Settings and worker switches answer same-owner Tailscale devices only. Private LAN links are view-only.
+        quota = target in ("/quota", "/workers")
+        if quota and (prefix or not isinstance(self.server.network, Tailnet)):
+            return self.send_error(403)
+        if write:
+            if (not quota or self.headers.get("Origin") != ("https://" if secure else "http://") + self.headers.get("Host", "")
+                    or self.headers.get("X-Lab-Settings") != "1" or self.headers.get_content_type() != "application/json"):
+                return self.send_error(403)
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+                if not 0 < size <= 512:
+                    return self.send_error(400)
+                self.connection.settimeout(4)
+                payload = self.rfile.read(size)
+            except (ValueError, OSError):
+                return self.send_error(400)
+        if not quota and path not in ("/", "/feed", "/contributions", "/sandbox.js", "/quota.js", "/quota.css") and path not in {"/" + name for name in ASSETS}:
             return self.send_error(404)
         # Fixed loopback upstream. No credentials, remote URLs, redirects or host files.
         conn = http.client.HTTPConnection("127.0.0.1", self.server.docker_port, timeout=3)
@@ -84,7 +114,11 @@ class DockerViewer(BaseHTTPRequestHandler):
             headers = {}
             if self.headers.get("If-None-Match"):
                 headers["If-None-Match"] = self.headers["If-None-Match"]
-            conn.request("GET", target, headers=headers)
+            if write:
+                conn.request("POST", target, payload, {"X-Lab-Settings":"1", "Content-Type":"application/json",
+                             "Origin":f"http://127.0.0.1:{self.server.docker_port}"})
+            else:
+                conn.request("GET", target, headers=headers)
             upstream = conn.getresponse()
             body = upstream.read()
             if prefix and path == "/lab.js":
@@ -115,10 +149,29 @@ class DockerViewer(BaseHTTPRequestHandler):
         pass  # LAN paths contain the private viewing token.
 
 
+def start_https(network, port):
+    # Explicit local opt-in. The foreground proxy is removed when this gateway stops.
+    try:
+        secure = int((ROOT / "https-port").read_text())
+        if not 1024 <= secure <= 65535 or not network.login or not network.dns:
+            return None
+        server = ThreadingHTTPServer(("127.0.0.1", 0), DockerViewer)
+        server.network, server.docker_port, server.https_port = network, port, secure
+        process = subprocess.Popen([network.cli, "serve", f"--https={secure}",
+                                    f"http://127.0.0.1:{server.server_port}"],
+                                   env={**os.environ, "TAILSCALE_BE_CLI":"1"}, stdin=subprocess.DEVNULL,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        return server, process
+    except (ValueError, OSError):
+        return None
+
+
 def serve(port, generation):
     # Reconcile interfaces after sleep, Wi-Fi changes, or signing into Tailscale.
     servers = {}
     network = None
+    https = None
     while (ROOT / "generation").read_text() == generation:
         if network is None:
             try:
@@ -127,6 +180,13 @@ def serve(port, generation):
                 pass
         elif time.monotonic() >= network.next_check and not network.allows(network.address, network.address):
             network = None
+        if https and (https[0].network is not network or https[1].poll() is not None):
+            https[1].terminate()
+            https[0].shutdown()
+            https[0].server_close()
+            https = None
+        if network and not https:
+            https = start_https(network, port)
         wanted = lan_ips()
         if network:
             wanted.add(network.address)
@@ -144,6 +204,8 @@ def serve(port, generation):
             threading.Thread(target=server.serve_forever, daemon=True).start()
             servers[ip] = server
         lines = []
+        if https and https[1].poll() is None:
+            lines.append(f"Install Lab  https://{network.dns}:{https[0].https_port}/")
         for ip, server in sorted(servers.items()):
             prefix = getattr(server.network, "prefix", "")
             label = "LAN (private link)" if prefix else "Tailscale"
@@ -159,6 +221,8 @@ def serve(port, generation):
         for _ in range(20):
             time.sleep(0.5)
             if not (ROOT / "generation").exists() or (ROOT / "generation").read_text() != generation:
+                if https:
+                    https[1].terminate()
                 return
 
 

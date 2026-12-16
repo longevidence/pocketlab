@@ -25,10 +25,10 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let menu = NSMenu()
-        let root = menu.addItem(withTitle: "Pocket Lab", action: nil, keyEquivalent: "")
+        let root = menu.addItem(withTitle: "Longevidence Lab", action: nil, keyEquivalent: "")
         let appMenu = NSMenu()
         root.submenu = appMenu
-        appMenu.addItem(withTitle: "Quit Pocket Lab", action: #selector(NSApp.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "Quit Longevidence Lab", action: #selector(NSApp.terminate(_:)), keyEquivalent: "q")
         let edit = menu.addItem(withTitle: "Edit", action: nil, keyEquivalent: "")
         edit.submenu = NSMenu()
         edit.submenu?.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
@@ -47,7 +47,7 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         tools.submenu?.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         NSApp.mainMenu = menu
 
-        window.title = "Pocket Lab"
+        window.title = "Longevidence Lab"
         window.backgroundColor = NSColor(red: 1, green: 0.988, blue: 0.94, alpha: 1)
         window.contentMinSize = NSSize(width: 320, height: 230)
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -118,6 +118,12 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
               message.frameInfo.request.url?.standardizedFileURL == rootURL.appendingPathComponent("index.html").standardizedFileURL,
               let data = message.body as? [String: String] else { return }
         switch data["action"] {
+        case "quota":
+            let path = data["path"] ?? "quota"
+            guard ["quota", "workers", "contributions"].contains(path), let id = data["id"], let body = data["body"],
+                  body.utf8.count <= 512, path != "contributions" || body.isEmpty,
+                  let feed = Self.endpoint(remote), feed.path == "/feed", !remote.isEmpty else { return }
+            Task { await quota(feed, path: path, id: id, body: body) }
         case "pin": togglePin()
         case "computer":
             guard let input = data["host"] else { return }
@@ -141,7 +147,7 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         timer?.invalidate()
         polling?.cancel()
         let displayHost = String(remote.prefix(while: { $0 != "/" }))
-        window.title = remote.isEmpty ? "Pocket Lab" : "Pocket Lab · " + displayHost
+        window.title = remote.isEmpty ? "Longevidence Lab" : "Longevidence Lab · " + displayHost
         let controller = view.configuration.userContentController
         controller.removeAllUserScripts()
         // The name is validated by endpoint() and serialized for the JS context.
@@ -150,6 +156,29 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
             source: "window.pocketDesktop = true; window.pocketPinned = \(window.level == .floating); window.pocketRemote = " + name,
             injectionTime: .atDocumentStart, forMainFrameOnly: true))
         view.loadFileURL(rootURL.appendingPathComponent("index.html"), allowingReadAccessTo: rootURL)
+    }
+
+    // Restrict settings, worker switches and contributions to the current feed origin. Private LAN links are view-only.
+    func quota(_ feed: URL, path: String, id: String, body: String) async {
+        let url = feed.deletingLastPathComponent().appendingPathComponent(path)
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 6)
+        if !body.isEmpty {
+            request.httpMethod = "POST"
+            request.httpBody = Data(body.utf8)
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue("1", forHTTPHeaderField: "X-Lab-Settings")
+            request.setValue(String(feed.absoluteString.dropLast(5)), forHTTPHeaderField: "Origin")
+        }
+        var status = 0
+        var response = ""
+        if let (bytes, result) = try? await session.data(for: request),
+           let http = result as? HTTPURLResponse, http.url == url, bytes.count <= 4_194_304 {
+            status = http.statusCode
+            response = String(decoding: bytes, as: UTF8.self)
+        }
+        guard Self.endpoint(remote) == feed else { return }
+        _ = try? await view.callAsyncJavaScript("window.labQuotaReply?.(id, status, body)",
+              arguments: ["id": id, "status": status, "body": response], in: nil, contentWorld: .page)
     }
 
     func follow(_ url: URL) async {
@@ -263,7 +292,7 @@ final class PocketLab: NSObject, NSApplicationDelegate, WKNavigationDelegate, WK
         lastChange = changed
         view.callAsyncJavaScript("window.loadSession(text)", arguments: ["text": data],
                                  in: nil, in: .page) { result in
-            if case .failure(let error) = result { NSLog("Pocket Lab: %@", error.localizedDescription) }
+            if case .failure(let error) = result { NSLog("Longevidence Lab: %@", error.localizedDescription) }
         }
     }
 
