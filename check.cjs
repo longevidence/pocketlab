@@ -58,11 +58,12 @@ async function check() {
     assert.equal(await text('#count'), '1');
     assert.equal(await page.locator('.update:visible').count(), 3, 'List every update beside the scene');
     assert.match(await text('.update.current'), /Posting a finding/);
+    // Clicking an update opens it in place. Only the player moves the story.
     await page.locator('.update').last().click();
-    assert.match(await text('.update.current'), /Researcher → Assistant 1/);
-    assert.equal(await page.locator('.update.later').count(), 2);
-    await click('#play');
-    await waitFor(finding);
+    assert.equal(await page.locator('.update.open').count(), 1);
+    assert.match(await text('.update.current'), /Posting a finding/);
+    assert.equal(await page.locator('.update.later').count(), 0);
+    assert.match(await text('#bubble'), /✓/, 'The robot says the current line');
     await click('#menuButton');
     await click('#boardButton');
     assert.match(await text('#detail'), /Compare samples/);
