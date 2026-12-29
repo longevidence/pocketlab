@@ -339,6 +339,38 @@ async function check() {
     assert.deepEqual(await native.locator('.tile b').allTextContents(), ['Codex', 'Codex 2']);
     await native.locator('.tile').first().click();
     assert.equal(await native.locator('#message').textContent(), 'Verify the workbook');
+    await native.evaluate(() => {
+      const sandbox = Array.from({ length: 36 }, (_, i) => ['codex-' + (i + 1), 'Codex ' + (i + 1)]);
+      const rooms = Object.fromEntries(sandbox.map(([id], i) => [id, {
+        phase: 'running',
+        log: JSON.stringify({ agent: 'miso', action: 'search', text: i % 2 ? 'Checking references' : 'Evidence'.repeat(15) }),
+      }]));
+      window.receiveFeed({ sandbox, rooms });
+    });
+    for (const [width, height] of [[1280, 720], [390, 844], [2560, 1600]]) {
+      await native.setViewportSize({ width, height });
+      await native.waitForFunction(() => {
+        const mosaic = document.querySelector('#mosaic');
+        if (Math.abs(mosaic.getBoundingClientRect().bottom - innerHeight) > 1) return false;
+        const cards = document.querySelectorAll('.roomCard');
+        return cards.length === 36 && [...cards].every((card) => {
+          const canvas = card.querySelector('canvas');
+          const bounds = card.getBoundingClientRect();
+          const bubble = card.querySelector('.tileBubble');
+          const box = bubble.getBoundingClientRect();
+          return canvas.clientHeight >= 75 && canvas.clientWidth >= 135 &&
+            canvas.width * 3 === canvas.height * 5 && getComputedStyle(canvas).objectFit === 'contain' &&
+            (bubble.hidden || getComputedStyle(bubble).visibility === 'hidden' ||
+              (box.top >= bounds.top && box.bottom <= bounds.bottom &&
+               box.left >= bounds.left && box.right <= bounds.right));
+        });
+      }, null, { timeout: 5000 });
+      const mosaic = native.locator('#mosaic');
+      assert.equal(await mosaic.evaluate((el) => el.scrollHeight > el.clientHeight), width === 390);
+      if (width === 390) await native.locator('.tile').last().scrollIntoViewIfNeeded();
+      if (width === 2560) await native.locator('.tileBubble:visible').first().waitFor({ timeout: 5000 });
+    }
+    console.log('36-room scene sizing, scrolling and speech containment passed');
     await native.close();
     console.log('Docker workers each appear once on the remote Mac viewer');
     assert.deepEqual(errors, []);
